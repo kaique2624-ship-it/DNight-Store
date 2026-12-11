@@ -13,6 +13,10 @@
 :root{--bg:#060914;--side:#0a0f20;--card:#0f1630;--card2:#131c3a;--line:#1f2a52;--line2:#2a3870;--ink:#eaf0ff;--muted:#8d9bc0;--dim:#5f6d94;
   --acc:#3b66ff;--acc2:#6f93ff;--ok:#2ecf8f;--warn:#ffb547;--bad:#ff6b6b;--field:#0b1126;--r:16px}
 *{box-sizing:border-box}
+html{color-scheme:dark;scrollbar-color:#2a3870 #070b18;scrollbar-width:thin}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:#070b18}
+::-webkit-scrollbar-thumb{background:#24305f;border-radius:999px;border:2px solid #070b18}::-webkit-scrollbar-thumb:hover{background:#3b66ff}
+::-webkit-scrollbar-corner{background:#070b18}
 html,body{margin:0;height:100%}
 body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);font-size:14.5px}
 a{color:var(--acc2)}
@@ -78,7 +82,7 @@ tr:hover td{background:rgba(59,102,255,.04)}
 .cv{position:relative;height:270px}
 .cv.s{height:230px}
 .alerts{display:grid;gap:8px}
-.al{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-size:.9rem;line-height:1.45}
+.al{display:block;padding:11px 13px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-size:.9rem;line-height:1.45}
 .al.bad{border-color:rgba(255,107,107,.35);background:rgba(255,107,107,.07)}.al.warn{border-color:rgba(255,181,71,.35);background:rgba(255,181,71,.06)}.al.ok{border-color:rgba(46,207,143,.3);background:rgba(46,207,143,.06)}
 .seg{display:inline-flex;background:var(--field);border:1px solid var(--line2);border-radius:10px;padding:3px;gap:2px}
 .seg button{border:0;background:none;padding:6px 12px;border-radius:8px;color:var(--muted)}
@@ -248,7 +252,7 @@ function go(t){
 }
 function render(){$("#view").innerHTML=VIEWS[tab]();if(VIEWS[tab].after)VIEWS[tab].after()}
 function modal(h){$("#mdl").innerHTML=h;$("#mbg").classList.add("on")}
-function closeModal(){$("#mbg").classList.remove("on")}
+function closeModal(){$("#mbg").classList.remove("on");$("#mdl").style.width=""}
 $("#mbg").addEventListener("click",e=>{if(e.target.id==="mbg"&&!$("#mbg").dataset.lock)closeModal()});
 
 /* ================= PAINEL (gráficos) ================= */
@@ -538,11 +542,18 @@ function drawEm(){
       <ul class="note" style="line-height:1.9"><li><b>Gmail</b> (mais fácil): <code>SMTP_HOST=smtp.gmail.com</code>, <code>SMTP_PORT=465</code>, <code>SMTP_USER=seuemail@gmail.com</code> e <code>SMTP_PASS=</code> senha de app do Google (myaccount.google.com → Segurança → Senhas de app).</li>
       <li><b>Resend</b> (melhor para muitos clientes): <code>RESEND_API_KEY</code> e <code>EMAIL_FROM=DNight Store &lt;loja@seudominio.com&gt;</code> com o domínio verificado no Resend.</li>
       <li>Opcional: <code>ADMIN_EMAIL</code> para receber aviso de cada mensagem nova no suporte.</li></ul>`}</div>
-  ${s.provedor?`<div class="box"><h2>Nova campanha</h2><form class="g" data-form="camp">
-    <label>Tipo<select name="tipo" id="ctipo"><option value="promo">🔥 Promoção</option><option value="novo">✨ Produto novo</option><option value="update">🔄 Produto atualizado</option><option value="livre">💬 Mensagem livre</option></select></label>
+  ${s.provedor?`<div class="box"><h2>💬 Mensagem para os clientes <span class="pill acc">escreva o que quiser</span></h2><form class="g" data-form="livre">
+    <label class="wide">Assunto<input name="assunto" maxlength="150" required placeholder="Ex.: Novidades da semana na DNight Store"></label>
+    <label class="wide">Mensagem<textarea name="msg" rows="7" maxlength="3000" required placeholder="Escreva aqui a mensagem. Pode pular linhas normalmente."></textarea></label>
+    <label>Quem recebe<select name="publico"><option value="todos">Todos os clientes com conta</option><option value="compradores">Só quem já comprou algo</option></select></label>
+    <label>Mostrar um produto (opcional)<select name="pid"><option value="">Nenhum (botão para a loja)</option>${DB.products.filter(p=>p.a).map(p=>`<option value="${p.id}">${esc(p.n)}</option>`).join("")}</select></label>
+    <div class="prow" style="align-self:end"><button type="button" data-preview>👁 Ver como fica</button><button class="pri">Enviar para os clientes</button></div></form>
+    <p class="note" style="margin-top:10px">A mensagem sai com o visual da loja, o seu logo e um link para o cliente parar de receber.</p></div>
+  <div class="box"><h2>Aviso de produto</h2><form class="g" data-form="camp">
+    <label>Tipo<select name="tipo" id="ctipo"><option value="promo">🔥 Promoção</option><option value="novo">✨ Produto novo</option><option value="update">🔄 Produto atualizado</option></select></label>
     <label>Produto<select name="pid"><option value="">—</option>${DB.products.map(p=>`<option value="${p.id}">${esc(p.n)}${promoOn(p)?" (em promoção)":""}</option>`).join("")}</select></label>
     <label>Quem recebe<select name="publico"><option value="todos">Todos os clientes com conta</option><option value="compradores">Só quem comprou o produto</option></select></label>
-    <label class="wide">Assunto (opcional, exceto na mensagem livre)<input name="assunto" maxlength="150" placeholder="Deixe vazio para usar o assunto automático"></label>
+    <label class="wide">Assunto (opcional)<input name="assunto" maxlength="150" placeholder="Deixe vazio para usar o assunto automático"></label>
     <label class="wide">Mensagem extra (opcional)<textarea name="msg" rows="3" maxlength="3000"></textarea></label>
     <div><button class="pri">Enviar campanha</button></div></form>
     <p class="note" style="margin-top:10px">Todo e-mail de marketing leva um link para o cliente parar de receber (exigência da LGPD e dos provedores). Avisos de produto atualizado vão para quem comprou.</p></div>`:""}
@@ -630,6 +641,9 @@ document.addEventListener("click",async e=>{
   else if(d.camprun){const c=(EM.c||[]).find(x=>x.id===d.camprun);if(c)runCampaign(c)}
   else if(d.camperr){const c=(EM.c||[]).find(x=>x.id===d.camperr);modal(`<h3>Erros do envio</h3><pre style="white-space:pre-wrap;font-size:.8rem;color:var(--muted)">${esc((c.erros||[]).join("\n"))}</pre><button data-mclose>Fechar</button>`)}
   else if("mclose" in d)closeModal();
+  else if("preview" in d){const f=b.closest("form"),x=Object.fromEntries(new FormData(f));
+    const j=await post("/api/admin/email/previa",{tipo:"livre",pid:+x.pid||0,assunto:x.assunto,msg:x.msg});
+    modal(`<h3 style="margin-bottom:4px">Prévia do e-mail</h3><p class="note" style="margin-bottom:10px">Assunto: <b>${esc(j.subject)}</b></p><iframe sandbox="" style="width:100%;height:60vh;border:1px solid var(--line2);border-radius:12px;background:#060a18" srcdoc="${esc(j.html)}"></iframe><div style="margin-top:12px;text-align:right"><button data-mclose>Fechar</button></div>`);$("#mdl").style.width="min(680px,100%)"}
   else if(d.campnew){go("emails");setTimeout(()=>{const f=$('[data-form="camp"]');if(f){f.elements.pid.value=d.campnew;const p=DB.products.find(x=>x.id==d.campnew);f.elements.tipo.value=p&&promoOn(p)?"promo":"update";f.elements.publico.value=f.elements.tipo.value==="update"?"compradores":"todos";f.scrollIntoView({behavior:"smooth"})}},400)}
   else if(d.edit){editId=+d.edit;const ep=DB.products.find(p=>p.id===editId)||{};draft=[...(ep.f||[])];dfile=ep.fid?{fid:ep.fid,fn:ep.fn,fz:ep.fz}:null;render();scrollTo({top:0,behavior:"smooth"})}
   else if("cancel" in d){editId=0;draft=[];dfile=null;render()}
@@ -698,6 +712,10 @@ document.addEventListener("submit",async e=>{
     if(f==="reply"){const t=(d.texto||"").trim();if(!t){if(btn)btn.disabled=false;return}
       const j=await post("/api/admin/suporte/"+encodeURIComponent(CUR),{texto:t});$("#rtxt").value="";toast(j.emailEnviado?"Resposta enviada (e o cliente foi avisado por e-mail).":"Resposta enviada.");await openTk(CUR);loadTk();return}
     if(f==="mailtest"){await post("/api/admin/email/teste",{to:d.to});toast("E-mail de teste enviado para "+d.to+". Confira a caixa de entrada e o spam.");if(btn)btn.disabled=false;return}
+    if(f==="livre"){
+      if(!(d.assunto||"").trim()||!(d.msg||"").trim()){toast("Escreva o assunto e a mensagem.");if(btn)btn.disabled=false;return}
+      if(!confirm(`Enviar "${d.assunto}" para ${d.publico==="todos"?"todos os clientes":"quem já comprou"}?`)){if(btn)btn.disabled=false;return}
+      await campaign({tipo:"livre",pid:+d.pid||0,publico:d.publico,assunto:d.assunto,msg:d.msg});return}
     if(f==="camp"){
       if(d.tipo!=="livre"&&!d.pid){toast("Escolha o produto.");if(btn)btn.disabled=false;return}
       if(!confirm("Enviar esta campanha agora?")){if(btn)btn.disabled=false;return}
