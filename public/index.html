@@ -430,6 +430,14 @@ header.top{background:rgba(9,13,32,.88)}
 .csend{border:0;border-radius:12px;background:var(--accent);color:#fff;font-weight:800;padding:0 16px;min-height:44px}
 .cwelcome{padding:4px 2px 8px;color:var(--muted);font-size:.88rem;line-height:1.5}
 .helpline{margin-top:14px;font-size:.86rem;text-align:center}.helpline button{background:none;border:0;color:#8fb0ff;font:inherit;font-weight:700;cursor:pointer;text-decoration:underline}
+/* avaliações */
+.starpick{display:flex;gap:6px;justify-content:center;margin:10px 0 4px}
+.starpick button{background:none;border:0;font-size:2.3rem;line-height:1;cursor:pointer;color:rgba(255,201,77,.25);transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.starpick button.on{color:#ffc94d}.starpick button:hover{transform:scale(1.15)}
+.starlbl{text-align:center;font-weight:700;color:#ffc94d;min-height:1.3em;font-size:.92rem}
+.order textarea.rvt{width:100%;min-height:110px;padding:12px 14px;border-radius:14px;border:1px solid rgba(110,140,255,.28);background:#0a1028;color:inherit;font:inherit;margin:8px 0 10px;resize:vertical}
+.rvbtn{display:inline-flex;align-items:center;gap:6px;margin-top:8px;border:1px solid rgba(255,201,77,.4);background:rgba(255,201,77,.1);color:#ffd36b;border-radius:999px;padding:7px 14px;font:inherit;font-weight:700;font-size:.85rem;cursor:pointer}
+.rvbtn.done{border-color:var(--edge);background:rgba(110,140,255,.08);color:var(--muted)}
 @media (max-width:900px){.trust{grid-template-columns:repeat(2,1fr)}.fgrid{grid-template-columns:1fr 1fr}}
 @media (max-width:520px){.trust{grid-template-columns:1fr}.fab .tx{display:none}.fab{padding:0 16px}.chat{right:12px;left:12px;width:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);height:calc(100vh - 110px)}}
 </style>
@@ -691,7 +699,8 @@ const keyRow=c=>`<div class="key"><code>${esc(c)}</code><button class="cp" data-
 const helpHTML=o=>`<p class="helpline">Problema com o pedido? <button type="button" data-openchat="${esc(o.code)}">Fale com o suporte</button></p>`;
 function orderHTML(o){return orderBody(o)+helpHTML(o)}
 function orderBody(o){
-  if(o.status==="entregue")return`<h2>Pagamento confirmado! 🎉</h2><p>Pedido ${esc(o.code)}.${ME?" Este download também fica guardado em <b>Minhas compras</b>.":""}</p>`+o.entregas.map(g=>`<div class="gname">${esc(g.name)}</div>`+g.downloads.map(u=>`<button type="button" class="dl" data-dl="${esc(u)}">⬇ Download</button>`).join("")+g.keys.map(keyRow).join("")).join("");
+  if(o.status==="entregue")return`<h2>Pagamento confirmado! 🎉</h2><p>Pedido ${esc(o.code)}.${ME?" Este download também fica guardado em <b>Minhas compras</b>.":""}</p>`+o.entregas.map(g=>`<div class="gname">${esc(g.name)}</div>`+g.downloads.map(u=>`<button type="button" class="dl" data-dl="${esc(u)}">⬇ Download</button>`).join("")+g.keys.map(keyRow).join("")).join("")+
+    ((o.itens||[]).length&&CURTOK?`<p style="margin-top:14px;font-size:.9rem">Conta pra gente o que achou (só a loja vê):</p>`+o.itens.map(i=>`<button type="button" class="rvbtn" data-ratecode="${esc(o.code)}" data-ratepid="${i.id}" data-ratename="${esc(i.n)}">⭐ Avaliar ${esc(i.n)}</button> `).join(""):"");
   if(o.status==="sem_chaves")return`<h2>Pagamento recebido</h2><p>Pedido <b>${esc(o.code)}</b>: estamos preparando o seu download. Esta tela atualiza sozinha.</p>`;
   if(o.status==="expirado")return`<h2>Pix expirado</h2><p>O pagamento do pedido <b>${esc(o.code)}</b> não foi feito a tempo. Faça a compra de novo para gerar outro QR Code.</p>`;
   if(o.qr)return`<h2>Pague com Pix</h2><p>Pedido <b>${esc(o.code)}</b> · <b>${brl(o.total)}</b></p>
@@ -705,7 +714,9 @@ function orderBody(o){
 /* acompanha o pedido até o pagamento cair */
 let wt=null;
 function stopWatch(){clearTimeout(wt);wt=null}
+let CURTOK="";
 function showOrder(o,token){
+  CURTOK=token||"";
   openOrder(orderHTML(o));stopWatch();
   if(o.status==="entregue"){refresh().then(()=>{renderChips();renderGrid();renderCart()});return}
   if(o.status==="expirado")return;
@@ -800,7 +811,7 @@ function buyHTML(o,i){
     const dls=gs.flatMap(g=>g.downloads).map(u=>`<button type="button" class="dl" data-dl="${esc(u)}">⬇ Baixar de novo</button>`).join("");
     const keys=gs.flatMap(g=>g.keys).map(keyRow).join("");
     return`<div class="buy-item"><div class="mini" style="--c1:${esc(p.c1||"#2f5bff")};--c2:${esc(p.c2||"#0d1b5e")}">${f?`<img src="${esc(f)}" alt="">`:`<img src="samp.png" alt="">`}</div>
-      <div><b>${it.q>1?it.q+"× ":""}${esc(it.n)}</b>${dls}${keys}</div></div>`}).join("");
+      <div><b>${it.q>1?it.q+"× ":""}${esc(it.n)}</b>${dls}${keys}${o.status==="entregue"?`<button type="button" class="rvbtn${it.aval?" done":""}" data-rate="${i}:${it.id}">${it.aval?`${"★".repeat(it.aval.nota)} Editar minha avaliação`:"⭐ Avaliar este produto"}</button>${it.aval&&it.aval.resposta?`<div style="margin-top:8px;padding:9px 12px;border-radius:12px;background:rgba(59,102,255,.1);border-left:3px solid var(--accent);font-size:.85rem"><b style="display:block;font-size:.76rem;color:#8fb0ff">Resposta da loja</b>${esc(it.aval.resposta.t)}</div>`:""}`:""}</div></div>`}).join("");
   const extra=o.status==="pendente"?`<button type="button" class="pay" data-payord="${i}" style="width:100%;margin-top:12px">Pagar agora com Pix</button>`
     :o.status==="sem_chaves"?`<p style="font-size:.88rem;margin:10px 0 0">Pagamento recebido. Estamos preparando o seu download.</p>`
     :o.status==="expirado"?`<p style="font-size:.88rem;margin:10px 0 0">O Pix expirou sem pagamento. Faça a compra de novo se quiser.</p>`:"";
@@ -822,6 +833,28 @@ async function openBuys(){
 document.addEventListener("click",e=>{
   if(e.target.closest("#gobuys")){openBuys();return}
   const p=e.target.closest("[data-payord]");if(p){const o=MYORD[+p.dataset.payord];if(o)showOrder(o,o.token)}
+});
+/* formulário de avaliação */
+const SLBL=["","Muito ruim","Ruim","Regular","Bom","Excelente"];
+let RV=null;
+function rateForm(r,msg){
+  RV=r;openOrder(`<h2>${r.edit?"Editar avaliação":"Avaliar produto"}</h2><p><b>${esc(r.name)}</b> · pedido ${esc(r.code)}</p>${msg?`<p class="err">${esc(msg)}</p>`:""}
+    <div class="starpick" role="radiogroup" aria-label="Nota">${[1,2,3,4,5].map(n=>`<button type="button" data-star="${n}" class="${n<=r.nota?"on":""}" aria-label="${n} estrela${n>1?"s":""}">★</button>`).join("")}</div><div class="starlbl" id="slbl">${SLBL[r.nota]||"Toque nas estrelas"}</div>
+    <textarea class="rvt" id="rvt" maxlength="1000" placeholder="Conte como foi: o produto funcionou? A entrega foi rápida?">${esc(r.texto||"")}</textarea>
+    <button class="pay" id="rvsend" style="width:100%">${r.edit?"Salvar avaliação":"Publicar avaliação"}</button>
+    <p style="font-size:.8rem;text-align:center;color:var(--muted)">🔒 Sua avaliação vai só para a equipe da DNight Store e não aparece no site. Você pode editar depois em Minhas compras.</p>`);
+}
+document.addEventListener("click",async e=>{
+  const st=e.target.closest("[data-star]");if(st&&RV){RV.nota=+st.dataset.star;RV.texto=$("#rvt").value;document.querySelectorAll("[data-star]").forEach(b=>b.classList.toggle("on",+b.dataset.star<=RV.nota));$("#slbl").textContent=SLBL[RV.nota];return}
+  const rt=e.target.closest("[data-rate]");if(rt){const [oi,pid]=rt.dataset.rate.split(":").map(Number),o=MYORD[oi],it=o&&o.items.find(x=>x.id===pid);if(!it)return;
+    rateForm({code:o.code,t:o.token,pid,name:it.n,nota:it.aval?it.aval.nota:0,texto:it.aval?it.aval.texto:"",edit:!!it.aval,back:openBuys});return}
+  const rc=e.target.closest("[data-ratecode]");if(rc){rateForm({code:rc.dataset.ratecode,t:CURTOK,pid:+rc.dataset.ratepid,name:rc.dataset.ratename,nota:0,texto:""});return}
+  if(e.target.id==="rvsend"&&RV){RV.texto=$("#rvt").value.trim();
+    if(!RV.nota)return rateForm(RV,"Escolha de 1 a 5 estrelas.");
+    if(RV.texto.length<3)return rateForm(RV,"Escreva um comentário curto sobre o produto.");
+    const b=e.target;b.disabled=true;b.textContent="Enviando…";
+    try{await api("/api/avaliacoes",{code:RV.code,t:RV.t,pid:RV.pid,nota:RV.nota,texto:RV.texto});const back=RV.back;RV=null;toast("Obrigado! Sua avaliação foi enviada para a loja. ⭐");if(back)back();else openOrder(null)}
+    catch(err){rateForm(RV,err.message)}}
 });
 $("#buys").onclick=openBuys;
 $("#buysf").onclick=e=>{e.preventDefault();openBuys()};

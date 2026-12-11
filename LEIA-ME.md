@@ -9,10 +9,12 @@
 - **Chat de suporte** (visitante ou cliente logado). A resposta aparece no chat e também chega por e-mail.
 - Login com e-mail e senha ou **com Google**.
 - O download sempre entrega o **arquivo/link atual** do produto: se você trocar o arquivo, quem já comprou baixa a versão nova.
+- **Avaliações privadas**: só quem comprou avalia (nota de 1 a 5 e opinião), e só o admin vê. O cliente pode editar a própria avaliação e vê a sua resposta em Minhas compras.
 
 ## O que tem no admin (`/admin.html`)
 - **Painel** com gráficos: receita (atual × período anterior), pedidos por status, conversão do Pix, produtos e categorias que mais vendem, horário e dia da semana, novos clientes e **alertas de queda**.
 - **Rastrear pedido** por código, e-mail ou ID do Mercado Pago: quem pagou o Pix (nome, e-mail, banco, titular, CPF mascarado), a conta usada (incluindo o e-mail do Google), IP e navegador, downloads feitos e histórico do cliente.
+- **Avaliações**: nota média, distribuição, notas por produto, filtros (novas, ruins, sem resposta) e resposta ao comprador por e-mail.
 - **Suporte**: conversas, respostas rápidas, marcar como resolvida, contador de mensagens novas.
 - **E-mails e promoções**: avisos de produto novo, promoção e produto atualizado (automáticos ao salvar o produto) e campanhas livres, com histórico e progresso.
 

@@ -138,6 +138,19 @@ dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;font-weight:600;word-break:break-w
 .quick{display:flex;gap:6px;flex-wrap:wrap}
 .quick button{font-size:.78rem;padding:4px 10px;border-radius:999px}
 .empty{display:grid;place-items:center;flex:1;color:var(--muted);text-align:center;padding:30px}
+.rvc{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.rvc.nova{border-color:rgba(255,181,71,.45);box-shadow:inset 3px 0 0 var(--warn)}
+.rvc.ruim{border-color:rgba(255,107,107,.4)}
+.rvc .h{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.st{color:#ffc94d;letter-spacing:1px}.st .off{color:rgba(255,201,77,.22)}.rvc .h .st{font-size:1.05rem}
+.rvc .h small{color:var(--muted)}.rvc .h .r{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.rvc p.t{margin:8px 0 0;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.rvc .rp{margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(59,102,255,.1);border-left:3px solid var(--acc);font-size:.88rem}
+.rvc .rp b{display:block;font-size:.75rem;color:var(--acc2)}
+.rvc form{display:flex;gap:8px;margin-top:10px}.rvc form textarea{min-height:42px;height:42px;resize:vertical}
+.bars{display:grid;gap:6px;font-size:.84rem;color:var(--muted)}
+.bars .b{display:grid;grid-template-columns:30px 1fr 34px;gap:10px;align-items:center}
+.bars i{height:9px;border-radius:999px;background:var(--field);overflow:hidden;display:block}.bars i span{display:block;height:100%;background:#ffc94d;border-radius:999px}
 .prog{height:8px;border-radius:999px;background:var(--field);overflow:hidden;border:1px solid var(--line)}
 .prog i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .4s}
 .modal-bg{position:fixed;inset:0;background:rgba(2,4,12,.7);z-index:80;display:none;place-items:center;padding:16px}
@@ -165,6 +178,7 @@ dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;font-weight:600;word-break:break-w
   <button class="nb" data-tab="painel"><span class="i">📊</span>Painel</button>
   <button class="nb" data-tab="rastrear"><span class="i">🔎</span>Rastrear pedido</button>
   <button class="nb" data-tab="suporte"><span class="i">💬</span>Suporte<span class="cnt" id="supcnt" hidden>0</span></button>
+  <button class="nb" data-tab="avaliacoes"><span class="i">⭐</span>Avaliações<span class="cnt" id="avcnt" hidden style="background:var(--warn);color:#1a1200">0</span></button>
   <div class="nav-l">Loja</div>
   <button class="nb" data-tab="pedidos"><span class="i">🧾</span>Pedidos</button>
   <button class="nb" data-tab="produtos"><span class="i">🎮</span>Produtos</button>
@@ -239,7 +253,7 @@ async function start(){
   try{await load();$("#loginv").innerHTML="";$("#app").hidden=false;go(location.hash.slice(1)||tab);pollSup()}
   catch(e){if(e.status!==401)$("#loginv").innerHTML=`<div class="box" style="margin:30px">Não foi possível falar com o servidor: ${esc(e.message)}</div>`}
 }
-const TITLES={painel:["Painel","Vendas, quedas e desempenho da loja"],rastrear:["Rastrear pedido","Tudo sobre uma compra: pagamento, conta e downloads"],suporte:["Suporte","Mensagens dos clientes"],pedidos:["Pedidos","Todos os pedidos e entrega manual"],produtos:["Produtos","Catálogo, promoções e arquivos"],emails:["E-mails e promoções","Avisos para os clientes"],clientes:["Clientes","Contas cadastradas"],chaves:["Chaves","Entrega automática por chave"],compras:["Compras","Entrada de estoque"],vendas:["Vendas manuais","Saída de estoque fora do site"],dados:["Dados e backup","Estoque baixo, backup e restauração"]};
+const TITLES={painel:["Painel","Vendas, quedas e desempenho da loja"],rastrear:["Rastrear pedido","Tudo sobre uma compra: pagamento, conta e downloads"],suporte:["Suporte","Mensagens dos clientes"],avaliacoes:["Avaliações","Opiniões e notas dos compradores · só o admin vê"],pedidos:["Pedidos","Todos os pedidos e entrega manual"],produtos:["Produtos","Catálogo, promoções e arquivos"],emails:["E-mails e promoções","Avisos para os clientes"],clientes:["Clientes","Contas cadastradas"],chaves:["Chaves","Entrega automática por chave"],compras:["Compras","Entrada de estoque"],vendas:["Vendas manuais","Saída de estoque fora do site"],dados:["Dados e backup","Estoque baixo, backup e restauração"]};
 const VIEWS={};
 function go(t){
   if(!TITLES[t])t="painel";
@@ -451,7 +465,32 @@ async function openTk(id,keepScroll){
 }
 function stopChat(){clearTimeout(chatTimer)}
 function setBadge(n){const b=$("#supcnt");b.hidden=!n;b.textContent=n;document.title=(n?"("+n+") ":"")+"Admin — DNight Store"}
-async function pollSup(){clearTimeout(supTimer);try{const j=await api("/api/admin/suporte/contagem");const before=+$("#supcnt").textContent||0;setBadge(j.naoLidas);if(j.naoLidas>before&&tab!=="suporte")toast("💬 Nova mensagem no suporte");if(tab==="suporte"&&j.naoLidas!==before)loadTk()}catch(e){}supTimer=setTimeout(pollSup,20000)}
+async function pollSup(){clearTimeout(supTimer);api("/api/admin/avaliacoes/contagem").then(j=>{const b=$("#avcnt");b.hidden=!j.novas;b.textContent=j.novas}).catch(()=>{});try{const j=await api("/api/admin/suporte/contagem");const before=+$("#supcnt").textContent||0;setBadge(j.naoLidas);if(j.naoLidas>before&&tab!=="suporte")toast("💬 Nova mensagem no suporte");if(tab==="suporte"&&j.naoLidas!==before)loadTk()}catch(e){}supTimer=setTimeout(pollSup,20000)}
+
+/* ================= AVALIAÇÕES (privadas) ================= */
+let AVS=null,AVF="todas",AVQ="";
+const st5=n=>`<span class="st">${[1,2,3,4,5].map(i=>`<span class="${i<=n?"":"off"}">★</span>`).join("")}</span>`;
+VIEWS.avaliacoes=()=>`<div id="avv"><div class="box"><p class="note">Carregando…</p></div></div>`;
+VIEWS.avaliacoes.after=()=>loadAv();
+async function loadAv(){try{AVS=await api("/api/admin/avaliacoes");drawAv();pollSup()}catch(e){if($("#avv"))$("#avv").innerHTML=`<div class="box"><p class="note" style="color:var(--bad)">${esc(e.message)}</p></div>`}}
+function drawAv(){
+  const el=$("#avv");if(!el||!AVS)return;const L=AVS.avaliacoes,q=AVQ.toLowerCase();
+  const media=L.length?L.reduce((s,a)=>s+a.nota,0)/L.length:0,dist=[0,0,0,0,0];L.forEach(a=>dist[a.nota-1]++);const mx=Math.max(...dist,1);
+  const ruins=L.filter(a=>a.nota<=2).length,novas=L.filter(a=>a.status==="nova").length,semResp=L.filter(a=>a.nota<=3&&!a.resposta).length;
+  const byP={};L.forEach(a=>{const x=byP[a.pid]||(byP[a.pid]={n:0,s:0,r:0,nome:a.produto});x.n++;x.s+=a.nota;if(a.nota<=2)x.r++});
+  const f=L.filter(a=>(AVF==="todas"||(AVF==="novas"&&a.status==="nova")||(AVF==="ruins"&&a.nota<=2)||(AVF==="boas"&&a.nota>=4)||(AVF==="semresp"&&!a.resposta))&&(!q||(a.produto+" "+a.nome+" "+a.email+" "+a.code+" "+a.texto).toLowerCase().includes(q)));
+  el.innerHTML=`<div class="box" style="border-color:rgba(59,102,255,.35)"><p class="note">🔒 As avaliações são <b>privadas</b>: o site não mostra notas nem comentários para ninguém. Só quem comprou consegue avaliar, e só você vê aqui. Se você responder, o comprador vê a resposta em Minhas compras e recebe por e-mail.</p></div>
+  <div class="kpis"><div class="kpi"><small>Nota média</small><b>${media?media.toFixed(1).replace(".",",")+" ★":"—"}</b><span class="note">${L.length} avaliação(ões)</span></div>
+    <div class="kpi"><small>Novas (não lidas)</small><b>${novas}</b></div><div class="kpi"><small>Notas ruins (1–2★)</small><b style="color:${ruins?"var(--bad)":"inherit"}">${ruins}</b><span class="note">${L.length?Math.round(ruins/L.length*100):0}% do total</span></div>
+    <div class="kpi"><small>Críticas sem resposta</small><b style="color:${semResp?"var(--warn)":"inherit"}">${semResp}</b><span class="note">notas de 1 a 3★</span></div></div>
+  <div class="charts" style="margin-bottom:16px"><div class="box c4"><h2>Distribuição das notas</h2><div class="bars">${[5,4,3,2,1].map(n=>`<div class="b"><span>${n} ★</span><i><span style="width:${dist[n-1]/mx*100}%"></span></i><span>${dist[n-1]}</span></div>`).join("")}</div></div>
+    <div class="box c8 tw"><h2>Por produto</h2><table><tr><th>Produto</th><th>Média</th><th>Avaliações</th><th>Ruins</th></tr>${Object.values(byP).sort((a,b)=>a.s/a.n-b.s/b.n).map(x=>`<tr><td>${esc(x.nome)}</td><td>${st5(Math.round(x.s/x.n))} <b>${(x.s/x.n).toFixed(1).replace(".",",")}</b></td><td>${x.n}</td><td class="${x.r?"low":""}">${x.r}</td></tr>`).join("")||'<tr><td colspan="4" class="note">Nenhuma avaliação ainda.</td></tr>'}</table></div></div>
+  <div class="box"><h2>Avaliações <span class="pill">${f.length}</span><span class="r"><div class="seg">${[["todas","Todas"],["novas","Novas"],["ruins","Ruins"],["semresp","Sem resposta"],["boas","Boas"]].map(([k,l])=>`<button data-avf="${k}" aria-pressed="${k===AVF}">${l}</button>`).join("")}</div><input id="avq" placeholder="Buscar" value="${esc(AVQ)}" style="width:180px"><button class="sm" data-avreload>↻</button></span></h2>
+  ${f.map(a=>`<div class="rvc ${a.status==="nova"?"nova":""} ${a.nota<=2?"ruim":""}"><div class="h">${st5(a.nota)}<b>${esc(a.produto)}</b>${a.status==="nova"?'<span class="pill warn">Nova</span>':""}<small>${esc(a.nome)} · ${esc(a.email)} · <a href="#" data-track="${esc(a.code)}">${esc(a.code)}</a> · ${dt(a.at)}${a.editado?" · editada "+dt(a.editado):""}</small>
+    <span class="r">${a.status==="nova"?`<button class="sm" data-avlida="${esc(a.id)}">✓ Marcar como lida</button>`:""}</span></div>
+    <p class="t">${esc(a.texto)}</p>${a.resposta?`<div class="rp"><b>Sua resposta · ${dt(a.resposta.at)}</b>${esc(a.resposta.t)}</div>`:""}
+    <form data-form="avresp" data-id="${esc(a.id)}"><textarea name="r" placeholder="${a.resposta?"Editar sua resposta ao comprador…":"Responder ao comprador (ele vê em Minhas compras e recebe por e-mail)…"}" maxlength="1000"></textarea><button class="pri">${a.resposta?"Atualizar":"Responder"}</button></form></div>`).join("")||'<p class="note">Nenhuma avaliação neste filtro.</p>'}</div>`;
+}
 
 /* ================= PEDIDOS ================= */
 let OQ="",OF="todos";
@@ -628,6 +667,9 @@ document.addEventListener("click",async e=>{
   else if(d.q!==undefined){const t=$("#rtxt");t.value=QUICK[+d.q];t.focus()}
   else if(d.tkst){await post("/api/admin/suporte/"+encodeURIComponent(CUR),{status:d.tkst});toast(d.tkst==="fechado"?"Conversa marcada como resolvida.":"Conversa reaberta.");await loadTk();openTk(CUR)}
   else if(d.of){OF=d.of;render()}
+  else if(d.avf){AVF=d.avf;drawAv()}
+  else if("avreload" in d)loadAv();
+  else if(d.avlida){await post("/api/admin/avaliacoes/"+d.avlida,{status:"lida"});toast("Marcada como lida.");loadAv()}
   else if("kadd" in d){const pid=+$("#kp").value,raw=$("#kt").value;
     const n=await commit(()=>{const p=DB.products.find(x=>x.id===pid),have=new Set(p.k);
       const ls=[...new Set(raw.split(/\r?\n/).map(x=>x.trim()).filter(x=>x&&x.length<=300))].filter(x=>!have.has(x));
@@ -665,6 +707,7 @@ document.addEventListener("input",e=>{
   if(e.target.id==="tkq"){TKQ=e.target.value;drawTk()}
   else if(e.target.id==="oq"){OQ=e.target.value;const p=e.target.selectionStart;render();const i=$("#oq");i.focus();i.setSelectionRange(p,p)}
   else if(e.target.id==="cq"){CQ=e.target.value;drawCli()}
+  else if(e.target.id==="avq"){AVQ=e.target.value;const p=e.target.selectionStart;drawAv();const i=$("#avq");i.focus();i.setSelectionRange(p,p)}
 });
 document.addEventListener("keydown",e=>{if(e.target.id==="rtxt"&&e.key==="Enter"&&!e.shiftKey){e.preventDefault();e.target.form.requestSubmit()}});
 $("#menubtn").onclick=()=>$("#side").classList.toggle("on");
@@ -711,6 +754,8 @@ document.addEventListener("submit",async e=>{
   try{
     if(f==="reply"){const t=(d.texto||"").trim();if(!t){if(btn)btn.disabled=false;return}
       const j=await post("/api/admin/suporte/"+encodeURIComponent(CUR),{texto:t});$("#rtxt").value="";toast(j.emailEnviado?"Resposta enviada (e o cliente foi avisado por e-mail).":"Resposta enviada.");await openTk(CUR);loadTk();return}
+    if(f==="avresp"){const t=(d.r||"").trim();if(!t){toast("Escreva a resposta.");if(btn)btn.disabled=false;return}
+      const j=await post("/api/admin/avaliacoes/"+e.target.dataset.id,{resposta:t});toast(j.emailEnviado?"Resposta enviada (o comprador recebeu por e-mail).":"Resposta salva. O comprador vê em Minhas compras.");loadAv();return}
     if(f==="mailtest"){await post("/api/admin/email/teste",{to:d.to});toast("E-mail de teste enviado para "+d.to+". Confira a caixa de entrada e o spam.");if(btn)btn.disabled=false;return}
     if(f==="livre"){
       if(!(d.assunto||"").trim()||!(d.msg||"").trim()){toast("Escreva o assunto e a mensagem.");if(btn)btn.disabled=false;return}
