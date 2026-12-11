@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DNight Store</title>
+<title>DNight Store — Jogos e produtos digitais com entrega imediata</title>
+<meta name="description" content="Compre com Pix e receba na hora. Pagamento seguro pelo Mercado Pago, download liberado automaticamente e suporte pelo chat.">
+<meta property="og:title" content="DNight Store">
+<meta property="og:description" content="Pagou com Pix, baixou na hora. Entrega automática e suporte pelo chat.">
+<meta property="og:image" content="logo.png">
 <link rel="icon" href="logo.png">
 <meta name="theme-color" content="#04060e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -342,6 +346,88 @@ body{background:radial-gradient(120% 70% at 50% -10%,#0d1b5e 0%,transparent 62%)
 .h2i{display:flex;align-items:center;gap:10px}.h2i .hico{width:30px;height:30px;border-radius:9px}
 .mini img{width:100%;height:100%;object-fit:cover}
 .order .cp{border:0;border-radius:999px;padding:9px 14px;font-weight:700;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+
+/* ===== v3: visual mais sólido e confiável ===== */
+:root:root:root{--bg:#05070f;--ink:#edf2ff;--muted:#93a1c6;--edge:rgba(110,140,255,.22);--accent:#3b66ff;--ok:#2ecf8f;--warn:#ffb547;--bad:#ff6b6b;
+  --surface:#0d1430;--surface2:#111a3b;--g-top:rgba(17,26,59,.92);--g-bot:rgba(10,15,36,.94)}
+body{background:radial-gradient(90% 55% at 50% -8%,#13236b 0%,rgba(19,35,107,.25) 45%,transparent 70%),var(--bg)}
+.blob{opacity:.12!important}
+.glass{background:linear-gradient(160deg,var(--g-top),var(--g-bot));-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border-color:var(--edge);
+  box-shadow:inset 0 1px 0 rgba(160,190,255,.12),0 18px 50px rgba(0,0,8,.55)}
+.refract{backdrop-filter:blur(22px) saturate(160%)}
+.glass::after{background:radial-gradient(300px circle at var(--mx,30%) var(--my,0%),rgba(90,140,255,.1),transparent 60%)}
+header.top{background:rgba(9,13,32,.88)}
+.card{background:linear-gradient(180deg,#121b3f,#0b1129);border:1px solid rgba(110,140,255,.18)}
+.card:hover{transform:translateY(-6px);box-shadow:0 0 0 1px rgba(91,130,255,.75),0 22px 50px rgba(30,70,255,.28)}
+.art{position:relative}
+.modal,.order,aside.cart{background:linear-gradient(160deg,#111a3d,#080d22)!important}
+.order{border-radius:24px}
+.statbar{background:linear-gradient(160deg,#101836,#0a0f26)}
+.st .ico{border-color:rgba(91,130,255,.6)}
+.hero2 h1 span{background:linear-gradient(90deg,#8fb0ff,#5b82ff 45%,#b58bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;border:1px solid var(--edge);background:rgba(59,102,255,.1);font-size:.82rem;font-weight:700;color:#a9c0ff;margin-bottom:18px}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.hero-pay{display:flex;gap:16px;flex-wrap:wrap;margin-top:22px;color:var(--muted);font-size:.88rem}
+.hero-pay span{display:inline-flex;align-items:center;gap:6px}
+/* selos */
+.tags{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap;z-index:2;pointer-events:none}
+.tag{font-size:.7rem;font-weight:800;letter-spacing:.03em;padding:4px 9px;border-radius:999px;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.tag.off{background:linear-gradient(90deg,#ff4d6d,#ff7a45)}.tag.new{background:linear-gradient(90deg,#2ecf8f,#10a37f)}.tag.upd{background:linear-gradient(90deg,#3b66ff,#7a5cff)}.tag.out{background:#39415e}
+.price .old,.m-old{color:var(--muted);text-decoration:line-through;font-weight:600;font-size:.82em;margin-right:6px}
+.price .old{display:block;font-size:.72em;line-height:1.1;margin:0 0 1px}
+.row{flex-wrap:wrap;row-gap:8px}
+.m-promo{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.m-cd{display:inline-flex;gap:6px;align-items:center;padding:6px 12px;border-radius:12px;background:rgba(255,77,109,.12);border:1px solid rgba(255,77,109,.35);color:#ff9aa9;font-weight:700;font-size:.86rem}
+/* faixa de confiança */
+.trust{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:26px 0 8px}
+.tr{display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:18px;background:linear-gradient(160deg,#0f1736,#0a0f26);border:1px solid var(--edge)}
+.tr .ti{width:42px;height:42px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:1.25rem;background:rgba(59,102,255,.14);border:1px solid rgba(91,130,255,.35)}
+.tr b{display:block;font-size:.95rem}.tr small{color:var(--muted);font-size:.82rem;line-height:1.4}
+/* ofertas */
+.deals{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:20px}
+.sec h2 em.hot{background:linear-gradient(90deg,#ff4d6d,#ff7a45)}
+/* rodapé */
+.foot-site{text-align:left;border-top:1px solid var(--edge);margin-top:40px;padding:40px 0 calc(env(safe-area-inset-bottom,0px) + 90px)}
+.fgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:28px}
+.fgrid h4{margin:0 0 12px;color:var(--ink);font-size:.95rem}
+.fgrid a,.fgrid button.fl{display:block;color:var(--muted);text-decoration:none;margin:0 0 9px;font-size:.9rem;background:none;border:0;padding:0;font:inherit;cursor:pointer;text-align:left}
+.fgrid a:hover,.fgrid button.fl:hover{color:#fff}
+.fbrand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--ink);font-size:1.1rem;margin-bottom:10px}
+.fbrand img{width:36px;height:36px;border-radius:11px}
+.fbot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px;padding-top:18px;border-top:1px solid rgba(110,140,255,.12);font-size:.82rem}
+/* Google */
+.gbtn{display:flex;justify-content:center;margin:4px 0 10px;min-height:44px}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.8rem;margin:6px 0 12px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--edge)}
+.order input,.mail{background:#0a1028!important;border-color:rgba(110,140,255,.28)!important}
+/* chat de suporte */
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:45;border:0;border-radius:999px;height:56px;padding:0 20px 0 16px;display:flex;align-items:center;gap:10px;font-weight:800;color:#fff;
+  background:linear-gradient(135deg,#3b66ff,#6a4dff);box-shadow:0 12px 34px rgba(59,102,255,.55),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.fab:hover{transform:translateY(-2px) scale(1.04)}
+.fab .ic{font-size:1.35rem}
+.fab .dot{position:absolute;top:6px;right:8px;min-width:20px;height:20px;border-radius:999px;background:#ff4d6d;color:#fff;font-size:.72rem;display:grid;place-items:center;padding:0 5px;box-shadow:0 0 0 3px #05070f}
+.chat{position:fixed;z-index:46;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 86px);width:min(380px,calc(100% - 24px));height:min(580px,calc(100vh - 120px));
+  border-radius:24px;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(170deg,#111a3d,#080d22);border:1px solid rgba(110,140,255,.3);box-shadow:0 30px 80px rgba(0,0,10,.7);
+  transform:translateY(16px) scale(.96);opacity:0;visibility:hidden;transform-origin:bottom right;transition:transform .35s cubic-bezier(.3,1.4,.5,1),opacity .2s,visibility 0s .35s}
+.chat.on{transform:none;opacity:1;visibility:visible;transition-delay:0s}
+.chat-h{display:flex;align-items:center;gap:12px;padding:16px 16px 14px;background:linear-gradient(135deg,rgba(59,102,255,.35),rgba(106,77,255,.2));border-bottom:1px solid rgba(110,140,255,.2)}
+.chat-h img{width:40px;height:40px;border-radius:12px}
+.chat-h b{display:block}.chat-h small{color:#b9c7ec;font-size:.8rem;display:flex;align-items:center;gap:6px}.chat-h small i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.chat-h button{margin-left:auto;background:rgba(255,255,255,.1);border:0;color:#fff;width:34px;height:34px;border-radius:50%;font-size:1rem}
+.cmsgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.cb{max-width:82%;padding:10px 13px;border-radius:16px;line-height:1.45;font-size:.92rem;white-space:pre-wrap;word-break:break-word}
+.cb small{display:block;font-size:.68rem;opacity:.65;margin-top:3px}
+.cb.me{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:4px}
+.cb.them{align-self:flex-start;background:#18224a;border:1px solid rgba(110,140,255,.22);border-bottom-left-radius:4px}
+.cb.sys{align-self:center;background:none;color:var(--muted);font-size:.8rem;text-align:center;max-width:95%}
+.cform{padding:12px;border-top:1px solid rgba(110,140,255,.18);display:grid;gap:8px}
+.cform input,.cform textarea{width:100%;font:inherit;color:var(--ink);background:#0a1028;border:1px solid rgba(110,140,255,.28);border-radius:12px;padding:10px 12px}
+.cform textarea{resize:none;height:64px}
+.crow{display:flex;gap:8px}.crow input{flex:1;min-width:0}
+.csend{border:0;border-radius:12px;background:var(--accent);color:#fff;font-weight:800;padding:0 16px;min-height:44px}
+.cwelcome{padding:4px 2px 8px;color:var(--muted);font-size:.88rem;line-height:1.5}
+.helpline{margin-top:14px;font-size:.86rem;text-align:center}.helpline button{background:none;border:0;color:#8fb0ff;font:inherit;font-weight:700;cursor:pointer;text-decoration:underline}
+@media (max-width:900px){.trust{grid-template-columns:repeat(2,1fr)}.fgrid{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.trust{grid-template-columns:1fr}.fab .tx{display:none}.fab{padding:0 16px}.chat{right:12px;left:12px;width:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);height:calc(100vh - 110px)}}
 </style>
 </head>
 <body>
@@ -369,13 +455,25 @@ body{background:radial-gradient(120% 70% at 50% -10%,#0d1b5e 0%,transparent 62%)
 <main class="wrap">
   <section class="hero2">
     <div>
-      <h1>Encontre seu próximo produto na DNight Store.</h1>
-      <p>Catálogo atualizado, estoque em tempo real e compra em poucos cliques.</p>
-      <div class="cta"><a class="btn-p" href="#catalogo">Ver catálogo</a><a class="btn-g" href="#topsec">Mais comprados</a></div>
+      <div class="eyebrow"><i></i> Entrega automática 24 horas</div>
+      <h1>Pagou com Pix, <span>baixou na hora.</span></h1>
+      <p>Produtos digitais com pagamento seguro pelo Mercado Pago, download liberado assim que o Pix cai e suporte de verdade pelo chat.</p>
+      <div class="cta"><a class="btn-p" href="#catalogo">Ver catálogo</a><a class="btn-g" href="#ofertas" id="ctaoff">Ver ofertas</a></div>
+      <div class="hero-pay"><span>🔒 Compra protegida</span><span>⚡ Pix aprovado em segundos</span><span>💬 Suporte pelo chat</span></div>
     </div>
     <div class="hero-logo"><img src="logo.png" alt="Logo da DNight Store"></div>
   </section>
   <div class="statbar glass" id="stats"></div>
+  <div class="trust">
+    <div class="tr"><span class="ti">🔒</span><div><b>Pagamento seguro</b><small>Pix processado pelo Mercado Pago. Não guardamos dados do seu banco.</small></div></div>
+    <div class="tr"><span class="ti">⚡</span><div><b>Entrega imediata</b><small>O download aparece na tela assim que o Pix é aprovado.</small></div></div>
+    <div class="tr"><span class="ti">🔄</span><div><b>Sempre a versão nova</b><small>Quando um produto é atualizado, você baixa a versão nova em Minhas compras.</small></div></div>
+    <div class="tr"><span class="ti">💬</span><div><b>Suporte de verdade</b><small>Fale com a gente pelo chat e acompanhe a resposta por aqui e por e-mail.</small></div></div>
+  </div>
+  <section id="ofertas" hidden>
+    <div class="sec"><span class="ico">🔥</span><div><h2>Ofertas <em class="hot">PROMOÇÃO</em></h2><p>Preços baixos por tempo limitado.</p></div></div>
+    <div class="deals" id="deals"></div>
+  </section>
   <section id="topsec">
     <div class="sec"><span class="ico"><img class="sico" src="samp.png" alt=""></span><div><h2>Produtos mais comprados <em>TOP 5</em></h2><p>Os queridinhos da casa, ordenados pelas vendas reais da loja.</p></div></div>
     <div class="top" id="top"></div>
@@ -386,7 +484,15 @@ body{background:radial-gradient(120% 70% at 50% -10%,#0d1b5e 0%,transparent 62%)
     <div class="grid" id="grid" aria-live="polite"></div>
   </section>
 </main>
-<footer class="foot-site">© 2026 DNight Store · <a href="#minhas-compras" id="buysf" style="color:inherit">Minhas compras</a> · <a href="#" id="find" style="color:inherit">Consultar meu pedido</a></footer>
+<footer class="foot-site"><div class="wrap">
+  <div class="fgrid">
+    <div><div class="fbrand"><img src="logo.png" alt=""> DNight Store</div><p style="color:var(--muted);font-size:.9rem;line-height:1.6;margin:0;max-width:34ch">Produtos digitais com pagamento por Pix e entrega automática. Compre, pague e baixe em minutos.</p></div>
+    <div><h4>Sua conta</h4><a href="#minhas-compras" id="buysf">Minhas compras</a><a href="#" id="find">Consultar pedido</a><button class="fl" id="acctf">Entrar ou criar conta</button></div>
+    <div><h4>Ajuda</h4><button class="fl" data-openchat>Falar com o suporte</button><a href="#" data-faq="pix">Como funciona o Pix</a><a href="#" data-faq="dl">Não consegui baixar</a></div>
+    <div><h4>Pagamento</h4><span style="display:block;color:var(--muted);font-size:.9rem;line-height:1.7">Pix · Mercado Pago<br>Aprovação em segundos<br>Entrega 24h por dia</span></div>
+  </div>
+  <div class="fbot"><span style="color:var(--muted)">© 2026 DNight Store. Todos os direitos reservados.</span><span style="color:var(--muted)">🔒 Site seguro · Pagamentos processados pelo Mercado Pago</span></div>
+</div></footer>
 
 <div class="scrim" id="scrim"></div>
 <aside class="cart glass" id="cart" aria-label="Carrinho de compras" aria-hidden="true">
@@ -409,6 +515,12 @@ body{background:radial-gradient(120% 70% at 50% -10%,#0d1b5e 0%,transparent 62%)
 <div class="scrim" id="oscrim"></div>
 <div class="order glass" id="order" role="dialog" aria-modal="true"><div id="obody"></div><button class="pay" id="oclose" style="margin-top:14px;width:100%">Fechar</button></div>
 <div class="toast glass" id="toast" role="status"></div>
+<button class="fab" id="fab" aria-label="Abrir chat de suporte" aria-expanded="false" aria-controls="chat"><span class="ic">💬</span><span class="tx">Suporte</span><span class="dot" id="cdot" hidden>1</span></button>
+<section class="chat" id="chat" role="dialog" aria-label="Chat de suporte" aria-hidden="true">
+  <div class="chat-h"><img src="logo.png" alt=""><div><b>Suporte DNight</b><small><i></i>Respondemos o mais rápido possível</small></div><button id="cclose" aria-label="Fechar chat">✕</button></div>
+  <div class="cmsgs" id="cmsgs" aria-live="polite"></div>
+  <form class="cform" id="cform" novalidate></form>
+</section>
 
 <script>
 let DB={sold:{}},PRODUCTS=[];
@@ -426,7 +538,12 @@ const $=s=>document.querySelector(s);
 const cart=new Map(); let cat="Todos", term="", tt;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const photos=p=>Array.isArray(p.f)?p.f.filter(Boolean):[];
-const artHTML=p=>{const f=photos(p)[0];return `<div class="art photo" style="--c1:${esc(p.c1)};--c2:${esc(p.c2)}">${f?`<img src="${esc(f)}" alt="${esc(p.n)}" loading="lazy">`:`<img src="samp.png" alt="${esc(p.n)}" loading="lazy">`}</div>`};
+const DAY=864e5,isNew=p=>p.ca&&Date.now()-Date.parse(p.ca)<14*DAY,isUpd=p=>p.v>0&&p.ua&&Date.now()-Date.parse(p.ua)<7*DAY&&!isNew(p);
+const offPct=p=>p.po?Math.round((1-p.p/p.po)*100):0;
+const tagsHTML=p=>{const t=[];if(p.s<=0)t.push('<span class="tag out">ESGOTADO</span>');if(p.po)t.push(`<span class="tag off">-${offPct(p)}%</span>`);if(isNew(p))t.push('<span class="tag new">NOVO</span>');else if(isUpd(p))t.push('<span class="tag upd">ATUALIZADO</span>');return t.length?`<div class="tags">${t.join("")}</div>`:""};
+const priceHTML=p=>p.po?`<span class="old">${brl(p.po)}</span>${brl(p.p)}`:brl(p.p);
+const artHTML=p=>{const f=photos(p)[0];return `<div class="art photo" style="--c1:${esc(p.c1)};--c2:${esc(p.c2)}">${tagsHTML(p)}${f?`<img src="${esc(f)}" alt="${esc(p.n)}" loading="lazy">`:`<img src="samp.png" alt="${esc(p.n)}" loading="lazy">`}</div>`};
+function countdown(iso){const ms=Date.parse(iso)-Date.now();if(!(ms>0))return"";const d=Math.floor(ms/DAY),h=Math.floor(ms%DAY/36e5),m=Math.floor(ms%36e5/6e4);return d?`${d}d ${h}h`:h?`${h}h ${m}min`:`${m}min`}
 
 /* ---- detalhe do produto ---- */
 let cur=null,mi=0,mq=1,lastFocus=null;
@@ -444,7 +561,7 @@ function drawModal(){
   <div class="info">
     <span class="cat">${esc(p.c)}</span>
     <h2 id="m-title">${esc(p.n)}</h2>
-    <div class="m-price">${brl(p.p)}</div>
+    ${p.po?`<div class="m-promo"><div class="m-price"><span class="m-old">${brl(p.po)}</span>${brl(p.p)}</div><span class="tag off" style="box-shadow:none">-${offPct(p)}%</span>${p.pe?`<span class="m-cd">⏳ termina em ${countdown(p.pe)}</span>`:""}</div>`:`<div class="m-price">${brl(p.p)}</div>`}
     <div class="stock${p.s<=3?" low":""}">${p.s>0?(p.s<=3?"Últimas "+p.s+" unidades":p.s+" unidades em estoque"):"Esgotado"}</div>
     <div class="buyrow">
       <div class="qty"><button data-mq="-1" aria-label="Diminuir">−</button><span id="mqv">${mq}</span><button data-mq="1" aria-label="Aumentar">+</button></div>
@@ -452,7 +569,8 @@ function drawModal(){
     </div>
     <h3>Descrição</h3>
     <p class="long">${esc(p.dl||p.d).replace(/\n/g,"<br>")}</p>
-    <dl class="meta"><dt>Categoria</dt><dd>${esc(p.c)}</dd><dt>Código</dt><dd>#${p.id}</dd></dl>
+    <dl class="meta"><dt>Categoria</dt><dd>${esc(p.c)}</dd><dt>Código</dt><dd>#${p.id}</dd><dt>Entrega</dt><dd>Automática após o Pix</dd>${p.ua&&p.v?`<dt>Atualizado em</dt><dd>${new Date(p.ua).toLocaleDateString("pt-BR")}</dd>`:""}</dl>
+    <p class="helpline" style="text-align:left">Ficou com dúvida? <button type="button" data-openchat>Pergunte ao suporte</button></p>
   </div>`;
 }
 function setPhoto(i){
@@ -515,7 +633,7 @@ const cardHTML=p=>`
     ${artHTML(p)}
     <div class="meta2">
       <h3><button class="lnk" aria-label="Ver detalhes de ${esc(p.n)}">${esc(p.n)}</button></h3>
-      <div class="row"><span class="price">${brl(p.p)}</span><button class="add" data-add="${p.id}" ${p.s>0?"":"disabled"}>${p.s>0?"Adicionar":"Esgotado"}</button></div>
+      <div class="row"><span class="price">${priceHTML(p)}</span><button class="add" data-add="${p.id}" ${p.s>0?"":"disabled"}>${p.s>0?"Adicionar":"Esgotado"}</button></div>
     </div>
   </article>`;
 function renderGrid(){
@@ -525,6 +643,8 @@ function renderGrid(){
   const top=PRODUCTS.slice().sort((a,b)=>(sold[b.id]||0)-(sold[a.id]||0)||a.id-b.id).slice(0,5);
   $("#top").innerHTML=top.map((p,i)=>`<div class="topitem"><span class="rank" aria-hidden="true">${i+1}</span>${cardHTML(p)}</div>`).join("");
   $("#topsec").hidden=!!term||!top.length;
+  const deals=PRODUCTS.filter(p=>p.po&&(cat==="Todos"||p.c===cat)&&p.n.toLowerCase().includes(term)).sort((a,b)=>offPct(b)-offPct(a));
+  $("#deals").innerHTML=deals.map(cardHTML).join("");$("#ofertas").hidden=!deals.length;$("#ctaoff").hidden=!PRODUCTS.some(p=>p.po);
   const units=PRODUCTS.reduce((n,p)=>n+p.s,0),orders=Object.values(sold).reduce((n,q)=>n+q,0);
   $("#stats").innerHTML=[["",PRODUCTS.length,"Produtos no catálogo"],["",orders,"Itens vendidos"],["",units,"Unidades em estoque"]]
     .map(x=>`<div class="st"><span class="ico"><img class="sico" src="samp.png" alt=""></span><div><b>${x[1].toLocaleString("pt-BR")}</b><small>${x[2]}</small></div></div>`).join("");
@@ -535,7 +655,7 @@ function renderCart(){
   $("#count").textContent=n; $("#total").textContent=brl(total); $("#pay").disabled=!n;
   $("#items").innerHTML=rows.length?rows.map(({p,q})=>`
     <div class="item"><div class="mini" style="--c1:${p.c1};--c2:${p.c2}">${photos(p)[0]?`<img src="${esc(photos(p)[0])}" alt="">`:`<img src="samp.png" alt="">`}</div>
-      <div><b>${p.n}</b><small>${brl(p.p)}</small></div>
+      <div><b>${esc(p.n)}</b><small>${p.po?`<s>${brl(p.po)}</s> `:""}${brl(p.p)}</small></div>
       <div class="qty"><button data-dec="${p.id}" aria-label="Diminuir">−</button><span>${q}</span><button data-inc="${p.id}" aria-label="Aumentar">+</button></div>
     </div>`).join(""):`<div class="cart-empty">Seu carrinho está vazio.<br>Adicione um produto para começar.</div>`;
 }
@@ -557,14 +677,16 @@ $("#close").onclick=$("#scrim").onclick=()=>setCart(false);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){setCart(false);openOrder(null)}});
 $("#q").addEventListener("input",e=>{term=e.target.value.trim().toLowerCase();renderGrid()});
 const ordEl=$("#order"),ob=$("#obody");
-function openOrder(h,wide){ordEl.classList.toggle("wide",!!wide);if(h==null){stopWatch();ordEl.classList.remove("on");$("#oscrim").classList.remove("on");return}ob.innerHTML=h;ordEl.classList.add("on");$("#oscrim").classList.add("on")}
+function openOrder(h,wide){ordEl.classList.toggle("wide",!!wide);if(h==null){stopWatch();ordEl.classList.remove("on");$("#oscrim").classList.remove("on");return}ob.innerHTML=h;ordEl.classList.add("on");$("#oscrim").classList.add("on");if($("#gbtn"))mountGoogle()}
 $("#oclose").onclick=$("#oscrim").onclick=()=>openOrder(null);
 document.addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(b)navigator.clipboard.writeText(b.dataset.copy).then(()=>toast("Copiado!"),()=>toast("Copie manualmente."))});
 /* download direto: o arquivo vem do próprio servidor da loja */
 document.addEventListener("click",e=>{const b=e.target.closest("[data-dl]");if(!b)return;e.preventDefault();
   const a=document.createElement("a");a.href=b.dataset.dl;a.download="";document.body.append(a);a.click();a.remove();toast("Download iniciado.")});
 const keyRow=c=>`<div class="key"><code>${esc(c)}</code><button class="cp" data-copy="${esc(c)}">Copiar</button></div>`;
-function orderHTML(o){
+const helpHTML=o=>`<p class="helpline">Problema com o pedido? <button type="button" data-openchat="${esc(o.code)}">Fale com o suporte</button></p>`;
+function orderHTML(o){return orderBody(o)+helpHTML(o)}
+function orderBody(o){
   if(o.status==="entregue")return`<h2>Pagamento confirmado! 🎉</h2><p>Pedido ${esc(o.code)}.${ME?" Este download também fica guardado em <b>Minhas compras</b>.":""}</p>`+o.entregas.map(g=>`<div class="gname">${esc(g.name)}</div>`+g.downloads.map(u=>`<button type="button" class="dl" data-dl="${esc(u)}">⬇ Download</button>`).join("")+g.keys.map(keyRow).join("")).join("");
   if(o.status==="sem_chaves")return`<h2>Pagamento recebido</h2><p>Pedido <b>${esc(o.code)}</b>: estamos preparando o seu download. Esta tela atualiza sozinha.</p>`;
   if(o.status==="expirado")return`<h2>Pix expirado</h2><p>O pagamento do pedido <b>${esc(o.code)}</b> não foi feito a tempo. Faça a compra de novo para gerar outro QR Code.</p>`;
@@ -609,14 +731,27 @@ $("#pay").onclick=async()=>{
 };
 /* ---- conta do cliente (Firebase) ---- */
 let ME=null,AUTH=false,afterLogin=null,MYORD=[];
-async function loadMe(){try{const j=await api("/api/auth/me");ME=j.user;AUTH=j.auth}catch(e){}drawMe()}
+async function loadMe(){try{const j=await api("/api/auth/me");ME=j.user;AUTH=j.auth;GID=j.google||""}catch(e){}drawMe()}
+/* login com Google (Google Identity Services) */
+let gisP=null;
+function gis(){return gisP||(gisP=new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.async=true;s.onload=res;s.onerror=()=>{gisP=null;rej()};document.head.append(s)}))}
+async function mountGoogle(){
+  if(!GID||!$("#gbtn"))return;
+  try{await gis();const el=$("#gbtn");if(!el||!window.google)return;
+    google.accounts.id.initialize({client_id:GID,callback:async r=>{try{const j=await api("/api/auth/google",{credential:r.credential});onLogged(j.user,"login")}catch(err){openOrder(authHTML("login",err.message))}},ux_mode:"popup",auto_select:false});
+    google.accounts.id.renderButton(el,{theme:"filled_black",size:"large",shape:"pill",text:"continue_with",width:Math.min(360,el.clientWidth||320),locale:"pt-BR"});
+  }catch(e){const el=$("#gbtn");if(el)el.innerHTML='<span style="color:var(--muted);font-size:.85rem">Não foi possível carregar o login do Google.</span>'}
+}
+function onLogged(u,t){ME=u;drawMe();openOrder(null);toast(t==="signup"?"Conta criada! Bem-vindo(a), "+(ME.name||"").split(" ")[0]+".":"Bem-vindo(a), "+((ME.name||"").split(" ")[0]||"de volta")+"!");
+  chatLoad();const next=afterLogin;afterLogin=null;if(next)next()}
 function drawMe(){
   $("#buys").hidden=!ME;
   $("#acctname").textContent=ME?((ME.name||ME.email).split(/[ @]/)[0]):"Entrar";
   $("#mailbox").hidden=!!ME||AUTH;
   $("#buyas").innerHTML=ME?`Comprando como <b>${esc(ME.email)}</b>`:AUTH?"Você vai entrar na sua conta ao finalizar a compra.":"";
 }
-const authHTML=(t="login",m="",ok="",em="")=>`<div class="tabs" role="tablist"><button type="button" data-atab="login" aria-pressed="${t==="login"}">Entrar</button><button type="button" data-atab="signup" aria-pressed="${t==="signup"}">Criar conta</button></div>
+let GID="";
+const authHTML=(t="login",m="",ok="",em="")=>`${GID?`<div class="gbtn" id="gbtn"></div><div class="or">ou com e-mail</div>`:""}<div class="tabs" role="tablist"><button type="button" data-atab="login" aria-pressed="${t==="login"}">Entrar</button><button type="button" data-atab="signup" aria-pressed="${t==="signup"}">Criar conta</button></div>
   ${m?`<p class="err">${esc(m)}</p>`:""}${ok?`<p class="okm">${esc(ok)}</p>`:""}
   <form id="authf" data-t="${t}" novalidate>
     ${t==="signup"?`<input name="name" placeholder="Seu nome" autocomplete="name" maxlength="60">`:""}
@@ -632,7 +767,7 @@ document.addEventListener("click",async e=>{
     if(!em){openOrder(authHTML("login","Digite seu e-mail e clique em “Esqueci minha senha”."));return}
     try{await api("/api/auth/reset",{email:em});openOrder(authHTML("login","","Se existir uma conta com esse e-mail, enviamos um link para criar uma nova senha.",em))}
     catch(err){openOrder(authHTML("login",err.message,"",em))}return}
-  if(e.target.id==="logout"){await api("/api/auth/logout",{}).catch(()=>{});ME=null;drawMe();openOrder(null);toast("Você saiu da conta.");return}
+  if(e.target.id==="logout"){await api("/api/auth/logout",{}).catch(()=>{});ME=null;drawMe();openOrder(null);toast("Você saiu da conta.");try{window.google&&google.accounts.id.disableAutoSelect()}catch(x){}chatReset();return}
   const r=e.target.closest("[data-ord]");if(r){const o=MYORD[+r.dataset.ord];if(o)showOrder(o,o.token)}
 });
 document.addEventListener("submit",async e=>{
@@ -640,15 +775,14 @@ document.addEventListener("submit",async e=>{
   const f=e.target,t=f.dataset.t,d=Object.fromEntries(new FormData(f)),btn=f.querySelector("button");
   btn.disabled=true;btn.textContent="Aguarde…";
   try{
-    const j=await api("/api/auth/"+t,d);ME=j.user;drawMe();openOrder(null);
-    toast(t==="signup"?"Conta criada! Bem-vindo(a), "+(ME.name||"").split(" ")[0]+".":"Bem-vindo(a) de volta!");
-    const next=afterLogin;afterLogin=null;if(next)next();
+    const j=await api("/api/auth/"+t,d);onLogged(j.user,t);
   }catch(err){openOrder(authHTML(t,err.message,"",d.email))}
 });
 const stName={entregue:"✅ Pago",pendente:"⏳ Aguardando Pix",sem_chaves:"✅ Pago, preparando",expirado:"✖ Expirado"};
 function openAccount(){
   if(!ME){afterLogin=null;openOrder(authHTML("login"));return}
-  openOrder(`<h2>Olá, ${esc((ME.name||"").split(" ")[0]||"cliente")}!</h2><p>${esc(ME.email)}</p>
+  openOrder(`<h2>Olá, ${esc((ME.name||"").split(" ")[0]||"cliente")}!</h2><p>${esc(ME.email)}${ME.prov==="google"?" · conta Google":""}</p>
+    <button type="button" class="cp" data-openchat style="width:100%;margin-top:10px;padding:12px">💬 Falar com o suporte</button>
     <button type="button" class="pay" id="gobuys" style="width:100%;margin-top:10px"><img class="hico" src="samp.png" alt=""> Minhas compras</button>
     <button type="button" class="cp" id="logout" style="width:100%;margin-top:10px;padding:12px;background:rgba(255,139,123,.15);color:#ff8b7b">Sair da conta</button>`);
 }
@@ -708,7 +842,68 @@ document.addEventListener("click",e=>{
   const q=new URLSearchParams(location.search),code=q.get("pedido"),t=q.get("t");
   if(location.hash==="#minhas-compras"){history.replaceState(null,"",location.pathname);openBuys()}
   if(code&&t){history.replaceState(null,"",location.pathname);try{showOrder(await api(`/api/order/${encodeURIComponent(code)}?t=${encodeURIComponent(t)}`),t)}catch(e){toast(e.message)}}
+  const pid=+q.get("produto");if(pid){history.replaceState(null,"",location.pathname);if(PRODUCTS.some(p=>p.id===pid))openModal(pid);else toast("Esse produto não está mais disponível.")}
+  if(location.hash==="#suporte"){history.replaceState(null,"",location.pathname);openChat()}
+  if(location.hash==="#ofertas")$("#ofertas").scrollIntoView();
+  chatLoad();
 })();
+
+/* ---- chat de suporte ---- */
+let TKT=null,chatT=null,chatPref="";
+const SUPK="dn_sup";
+const supCred=()=>{try{return JSON.parse(localStorage.getItem(SUPK)||"null")}catch(e){return null}};
+const supQS=()=>{const c=!ME&&supCred();return c?`?id=${encodeURIComponent(c.id)}&k=${encodeURIComponent(c.k)}`:""};
+const chatOpen=()=>$("#chat").classList.contains("on");
+function chatReset(){TKT=null;drawChat();setDot(0)}
+function setDot(n){const d=$("#cdot");d.hidden=!n;d.textContent=n}
+async function chatLoad(){
+  clearTimeout(chatT);
+  if(ME||supCred()){try{const j=await api("/api/suporte"+supQS());const before=TKT?TKT.msgs.length:0;TKT=j.ticket;
+    if(TKT&&!chatOpen()&&TKT.naoLidas)setDot(TKT.naoLidas);
+    if(chatOpen()&&(!TKT||TKT.msgs.length!==before))drawChat(true)}catch(e){}}
+  chatT=setTimeout(chatLoad,chatOpen()?5000:45000);
+}
+const hm=s=>new Date(s).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+function drawChat(scroll){
+  const m=$("#cmsgs"),f=$("#cform");
+  const welcome=`<div class="cb them">Olá${ME?", "+esc((ME.name||"").split(" ")[0]):""}! 👋 Como podemos ajudar? Se for sobre uma compra, mande o código do pedido.<small>Suporte DNight</small></div>`;
+  m.innerHTML=welcome+(TKT?TKT.msgs.map(x=>`<div class="cb ${x.de==="cliente"?"me":"them"}">${esc(x.t)}<small>${x.de==="loja"?"Suporte · ":""}${hm(x.at)}</small></div>`).join(""):"")+
+    (TKT&&TKT.status==="fechado"?`<div class="cb sys">Esta conversa foi marcada como resolvida. Se precisar, é só escrever de novo.</div>`:"")+
+    (TKT&&TKT.msgs.length&&TKT.msgs[TKT.msgs.length-1].de==="cliente"?`<div class="cb sys">Mensagem recebida. Você vai ver a resposta aqui${TKT.email?" e no e-mail "+esc(TKT.email):""}.</div>`:"");
+  const prevTxt=f.querySelector("textarea")?f.querySelector("textarea").value:"";
+  f.innerHTML=(!ME&&!TKT)?`<div class="cwelcome">Deixe seu nome e e-mail para receber a resposta mesmo se sair do site.${AUTH?' Ou <a href="#" id="chatlogin" style="color:#8fb0ff">entre na sua conta</a>.':""}</div>
+    <div class="crow"><input name="nome" placeholder="Seu nome" maxlength="60" autocomplete="name"><input name="email" type="email" placeholder="Seu e-mail" autocomplete="email"></div>
+    <input name="pedido" placeholder="Código do pedido (opcional)" maxlength="6" value="${esc(chatPref)}" style="text-transform:uppercase">
+    <div class="crow"><textarea name="texto" placeholder="Escreva sua mensagem…" maxlength="2000"></textarea><button class="csend">Enviar</button></div>`
+    :`<div class="crow"><textarea name="texto" placeholder="Escreva sua mensagem…" maxlength="2000"></textarea><button class="csend">Enviar</button></div>`;
+  const ta=f.querySelector("textarea");ta.value=prevTxt||(chatPref&&(ME||TKT)?"Pedido "+chatPref+": ":"");
+  if(scroll!==false)m.scrollTop=m.scrollHeight;
+}
+function openChat(pedido){
+  if(pedido)chatPref=pedido;openOrder(null);setCart(false);if(modalOpen())closeModal();
+  const c=$("#chat");c.classList.add("on");c.setAttribute("aria-hidden","false");$("#fab").setAttribute("aria-expanded","true");setDot(0);
+  drawChat();chatLoad();setTimeout(()=>{const i=$("#cform input[name=nome]")||$("#cform textarea");if(i)i.focus()},250);
+}
+function closeChat(){const c=$("#chat");c.classList.remove("on");c.setAttribute("aria-hidden","true");$("#fab").setAttribute("aria-expanded","false");chatPref=""}
+$("#fab").onclick=()=>chatOpen()?closeChat():openChat();
+$("#cclose").onclick=closeChat;
+document.addEventListener("click",e=>{
+  const o=e.target.closest("[data-openchat]");if(o){e.preventDefault();openChat(o.dataset.openchat||"");return}
+  if(e.target.id==="chatlogin"){e.preventDefault();afterLogin=()=>openChat();closeChat();openOrder(authHTML("login","Entre para falar com o suporte pela sua conta."))}
+  const fq=e.target.closest("[data-faq]");if(fq){e.preventDefault();openOrder(fq.dataset.faq==="pix"
+    ?`<h2>Como funciona o Pix</h2><p>1. Adicione os produtos ao carrinho e clique em <b>Finalizar compra</b>.</p><p>2. Um QR Code Pix é gerado pelo Mercado Pago. Pague pelo app do seu banco (ler QR Code ou Pix copia e cola).</p><p>3. Assim que o banco aprova, o botão de download aparece na tela e fica guardado em <b>Minhas compras</b>.</p><p>Você também recebe um e-mail de confirmação.</p>`
+    :`<h2>Não consegui baixar</h2><p>• Abra <b>Minhas compras</b> e clique em <b>Baixar de novo</b>: o link sempre entrega a versão mais nova do produto.</p><p>• Se o Pix foi pago e o download não apareceu, espere 1 minuto e atualize a página.</p><p>• Ainda com problema? <button type="button" class="cp" data-openchat>Fale com o suporte</button></p>`)}
+});
+$("#acctf").onclick=()=>openAccount();
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&chatOpen())closeChat();if(e.target.matches("#cform textarea")&&e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("#cform").requestSubmit()}});
+$("#cform").addEventListener("submit",async e=>{
+  e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f)),btn=f.querySelector(".csend");
+  if(!(d.texto||"").trim()){f.querySelector("textarea").focus();return}
+  const c=!ME&&supCred();const body={texto:d.texto,nome:d.nome,email:d.email,pedido:(d.pedido||chatPref||"").toUpperCase()};if(c){body.id=c.id;body.k=c.k}
+  btn.disabled=true;btn.textContent="…";
+  try{const j=await api("/api/suporte",body);if(j.cred)localStorage.setItem(SUPK,JSON.stringify(j.cred));TKT=j.ticket;chatPref="";f.querySelector("textarea").value="";drawChat();chatLoad()}
+  catch(err){toast(err.message)}finally{btn.disabled=false;btn.textContent="Enviar"}
+});
 </script>
 </body>
 </html>

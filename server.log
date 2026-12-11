@@ -1,0 +1,9 @@
+DNight Store rodando em http://localhost:3999  (admin: /admin.html)
+✔ Mercado Pago: conta loja@exemplo.com
+✔ Firestore conectado (projeto demo)
+✔ Firebase Authentication: chave web encontrada
+✔ E-mails: resend (DNight Store <loja@dnight.com>)
+✔ Login com Google ativo
+✔ Endereço público: http://localhost:3999
+• Vercel Blob não configurado (local: arquivos ficam na pasta data/files)
+✔ Pedido SLPXKR pago no Pix
