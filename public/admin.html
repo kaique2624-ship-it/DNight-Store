@@ -114,6 +114,12 @@ dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;font-weight:600;word-break:break-w
 .big-search input{font-size:1.05rem;padding:14px 16px}
 /* suporte */
 .sup{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;height:calc(100vh - 120px);min-height:520px}
+.sup.closed{grid-template-columns:minmax(0,1fr);height:auto;min-height:0}
+.sup.closed .chatbox{display:none}
+.sup.closed .tk-list{max-height:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.sup.closed .tk{border-color:var(--line);background:var(--card2);margin:0}
+.sup.closed .tk:hover{border-color:var(--acc2)}
+.xbtn{width:36px;height:36px;padding:0;justify-content:center;border-radius:50%;font-size:1rem}
 .sup .box{margin:0;display:flex;flex-direction:column;min-height:0}
 .tk-list{overflow:auto;margin:0 -8px;padding:0 8px;flex:1}
 .tk{display:block;width:100%;text-align:left;padding:12px;border-radius:12px;border:1px solid transparent;background:none;margin-bottom:4px}
@@ -257,7 +263,7 @@ const TITLES={painel:["Painel","Vendas, quedas e desempenho da loja"],rastrear:[
 const VIEWS={};
 function go(t){
   if(!TITLES[t])t="painel";
-  if(t!==tab){editId=0;draft=[];dfile=null}
+  if(t!==tab){editId=0;draft=[];dfile=null;if(tab==="suporte")CUR=null}
   tab=t;history.replaceState(null,"","#"+t);
   document.querySelectorAll(".nb").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===t?"page":"false"));
   $("#ttl").textContent=TITLES[t][0];$("#sub").textContent=TITLES[t][1];$("#topact").innerHTML="";
@@ -432,8 +438,8 @@ async function track(q){
 
 /* ================= SUPORTE ================= */
 let TK=[],TKF="aberto",TKQ="",CUR=null,chatTimer=null,supTimer=null;
-VIEWS.suporte=()=>`<div class="sup"><div class="box"><div style="display:grid;gap:8px;margin-bottom:10px"><div class="seg">${[["aberto","Abertas"],["fechado","Fechadas"],["todos","Todas"]].map(([k,l])=>`<button data-tkf="${k}" aria-pressed="${k===TKF}">${l}</button>`).join("")}</div><input id="tkq" placeholder="Buscar por nome, e-mail ou pedido" value="${esc(TKQ)}"></div><div class="tk-list" id="tkl"><p class="note">Carregando…</p></div></div>
-  <div class="box chatbox" id="chat"><div class="empty">Escolha uma conversa para responder.</div></div></div>`;
+VIEWS.suporte=()=>`<div class="sup${CUR?"":" closed"}" id="supw"><div class="box"><div style="display:grid;gap:8px;margin-bottom:10px"><div class="seg">${[["aberto","Abertas"],["fechado","Fechadas"],["todos","Todas"]].map(([k,l])=>`<button data-tkf="${k}" aria-pressed="${k===TKF}">${l}</button>`).join("")}</div><input id="tkq" placeholder="Buscar por nome, e-mail ou pedido" value="${esc(TKQ)}"></div><div class="tk-list" id="tkl"><p class="note">Carregando…</p></div></div>
+  <div class="box chatbox" id="chat"><div class="empty">Carregando conversa…</div></div></div>`;
 VIEWS.suporte.after=()=>{loadTk();if(CUR)openTk(CUR)};
 async function loadTk(){try{const j=await api("/api/admin/suporte");TK=j.tickets;setBadge(j.naoLidas);drawTk()}catch(e){if($("#tkl"))$("#tkl").innerHTML=`<p class="note" style="color:var(--bad)">${esc(e.message)}</p>`}}
 function drawTk(){
@@ -444,7 +450,8 @@ function drawTk(){
 const ago=s=>{const m=(Date.now()-Date.parse(s))/6e4;return m<1?"agora":m<60?Math.floor(m)+" min":m<1440?Math.floor(m/60)+" h":new Date(s).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})};
 const QUICK=["Olá! Já estou verificando o seu pedido.","Seu pagamento foi confirmado e o download já está liberado em Minhas compras.","Pode me mandar o código do pedido, por favor?","Tente baixar de novo pelo botão em Minhas compras. Se não funcionar, me avise.","Resolvido! Qualquer coisa, é só chamar."];
 async function openTk(id,keepScroll){
-  CUR=id;drawTk();const el=$("#chat");if(!el)return;
+  CUR=id;const w=$("#supw");if(w)w.classList.remove("closed");drawTk();const el=$("#chat");if(!el)return;
+  if(!keepScroll)el.innerHTML='<div class="empty">Carregando conversa…</div>';
   try{
     const j=await api("/api/admin/suporte/"+encodeURIComponent(id)),t=j.ticket;
     const i=TK.find(x=>x.id===id);if(i){i.naoLidas=0;drawTk()}
@@ -452,7 +459,7 @@ async function openTk(id,keepScroll){
     let lastDay="";
     el.innerHTML=`<div class="chat-h"><div class="who"><b>${esc(t.name)}</b><small>${esc(t.email)}${t.pedido?" · pedido "+esc(t.pedido):""}${t.uid?" · com conta":" · visitante"}</small></div>
       <div class="r">${t.pedido?`<button class="sm" data-track="${esc(t.pedido)}">Rastrear ${esc(t.pedido)}</button>`:""}${t.email?`<button class="sm" data-track="${esc(t.email)}">Pedidos (${j.pedidos.length})</button>`:""}
-      ${t.status==="aberto"?`<button class="sm okb" data-tkst="fechado">✓ Marcar resolvida</button>`:`<button class="sm" data-tkst="aberto">Reabrir</button>`}</div></div>
+      ${t.status==="aberto"?`<button class="sm okb" data-tkst="fechado">✓ Marcar resolvida</button>`:`<button class="sm" data-tkst="aberto">Reabrir</button>`}<button class="sm xbtn" data-tkclose title="Fechar conversa" aria-label="Fechar conversa">✕</button></div></div>
       <div class="msgs" id="msgs">${t.msgs.map(m=>{const d=new Date(m.at).toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"short"});const sep=d!==lastDay?`<div class="day">${d}</div>`:"";lastDay=d;
         return sep+`<div class="bub ${m.de==="loja"?"l":"c"}">${esc(m.t)}<small>${new Date(m.at).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}</small></div>`}).join("")}</div>
       <form class="reply" data-form="reply"><div class="quick">${QUICK.map((q,i)=>`<button type="button" data-q="${i}">${esc(q.slice(0,34))}…</button>`).join("")}</div>
@@ -464,6 +471,7 @@ async function openTk(id,keepScroll){
   }catch(e){el.innerHTML=`<div class="empty" style="color:var(--bad)">${esc(e.message)}</div>`}
 }
 function stopChat(){clearTimeout(chatTimer)}
+function closeTk(){stopChat();CUR=null;const w=$("#supw");if(w)w.classList.add("closed");const el=$("#chat");if(el)el.innerHTML="";drawTk()}
 function setBadge(n){const b=$("#supcnt");b.hidden=!n;b.textContent=n;document.title=(n?"("+n+") ":"")+"Admin — DNight Store"}
 async function pollSup(){clearTimeout(supTimer);api("/api/admin/avaliacoes/contagem").then(j=>{const b=$("#avcnt");b.hidden=!j.novas;b.textContent=j.novas}).catch(()=>{});try{const j=await api("/api/admin/suporte/contagem");const before=+$("#supcnt").textContent||0;setBadge(j.naoLidas);if(j.naoLidas>before&&tab!=="suporte")toast("💬 Nova mensagem no suporte");if(tab==="suporte"&&j.naoLidas!==before)loadTk()}catch(e){}supTimer=setTimeout(pollSup,20000)}
 
@@ -664,6 +672,7 @@ document.addEventListener("click",async e=>{
   else if(d.opensup){CUR=d.opensup;go("suporte")}
   else if(d.tkf){TKF=d.tkf;render()}
   else if(d.tk)openTk(d.tk);
+  else if("tkclose" in d)closeTk();
   else if(d.q!==undefined){const t=$("#rtxt");t.value=QUICK[+d.q];t.focus()}
   else if(d.tkst){await post("/api/admin/suporte/"+encodeURIComponent(CUR),{status:d.tkst});toast(d.tkst==="fechado"?"Conversa marcada como resolvida.":"Conversa reaberta.");await loadTk();openTk(CUR)}
   else if(d.of){OF=d.of;render()}
@@ -709,7 +718,8 @@ document.addEventListener("input",e=>{
   else if(e.target.id==="cq"){CQ=e.target.value;drawCli()}
   else if(e.target.id==="avq"){AVQ=e.target.value;const p=e.target.selectionStart;drawAv();const i=$("#avq");i.focus();i.setSelectionRange(p,p)}
 });
-document.addEventListener("keydown",e=>{if(e.target.id==="rtxt"&&e.key==="Enter"&&!e.shiftKey){e.preventDefault();e.target.form.requestSubmit()}});
+document.addEventListener("keydown",e=>{if(e.target.id==="rtxt"&&e.key==="Enter"&&!e.shiftKey){e.preventDefault();e.target.form.requestSubmit()}
+  if(e.key==="Escape"&&tab==="suporte"&&CUR&&!$("#mbg").classList.contains("on"))closeTk()});
 $("#menubtn").onclick=()=>$("#side").classList.toggle("on");
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&h!==tab&&TITLES[h])go(h)});
 $("#pfile").addEventListener("change",async e=>{
