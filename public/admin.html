@@ -567,8 +567,42 @@ function cuponsHTML(){
   ${CUPS.map(c=>{const esg=c.max&&c.usados>=c.max,venc=c.validade&&Date.parse(c.validade)<Date.now();return`<tr><td><b style="font-size:1.05rem;letter-spacing:.04em">${esc(c.code)}</b></td><td>${c.tipo==="pct"?c.valor+"%":brl(c.valor)}</td><td class="note">${c.produtos&&c.produtos.length?esc(c.produtos.map(id=>pname(id)).join(", ").slice(0,50)):"Todos os produtos"}</td>
     <td><b>${limTxt(c.usados,c.max)}</b><br><span class="note">${c.pagos} pago(s)${c.reservados?` · ${c.reservados} aguardando Pix`:""}</span></td><td>${c.validade?dt(c.validade):"—"}</td>
     <td>${!c.ativo?'<span class="pill">Desativado</span>':esg?'<span class="pill bad">Esgotado</span>':venc?'<span class="pill warn">Expirado</span>':'<span class="pill ok">Ativo</span>'}</td>
-    <td class="acts"><button class="sm" data-copy="${esc(c.code)}">Copiar código</button> <button class="sm" data-copy="${esc(location.origin+"/?cupom="+c.code)}">Copiar link</button> <button class="sm" data-cuplim="${esc(c.code)}" data-cur="${c.max}">Limite</button> <button class="sm ${c.ativo?"dan":""}" data-cuptog="${esc(c.code)}" data-on="${c.ativo?0:1}">${c.ativo?"Desativar":"Ativar"}</button> <button class="sm dan" data-cupdel="${esc(c.code)}">Excluir</button></td></tr>`}).join("")||'<tr><td colspan="7" class="note">Nenhum cupom criado ainda.</td></tr>'}</table>`}</div>`;
+    <td class="acts"><button class="sm" data-copy="${esc(c.code)}">Copiar código</button> <button class="sm" data-copy="${esc(location.origin+"/?cupom="+c.code)}">Copiar link</button> <button class="sm okb" data-cupfr="${esc(c.code)}">✨ Frases</button> <button class="sm" data-cuplim="${esc(c.code)}" data-cur="${c.max}">Limite</button> <button class="sm ${c.ativo?"dan":""}" data-cuptog="${esc(c.code)}" data-on="${c.ativo?0:1}">${c.ativo?"Desativar":"Ativar"}</button> <button class="sm dan" data-cupdel="${esc(c.code)}">Excluir</button></td></tr>`}).join("")||'<tr><td colspan="7" class="note">Nenhum cupom criado ainda.</td></tr>'}</table>`}</div>`;
 }
+/* ---------- frases de marketing para cupons (combinações aleatórias, sem fim) ---------- */
+const pick=a=>a[Math.random()*a.length|0];
+function frasesCupom(c,qtd,vistas){
+  const off=c.tipo==="pct"?c.valor+"%":brl(c.valor),offTxt=c.tipo==="pct"?c.valor+"% de desconto":brl(c.valor)+" de desconto";
+  const link=location.origin.replace(/^https?:\/\//,"")+"/?cupom="+c.code, code=c.code;
+  const restam=c.max?Math.max(0,c.max-(c.usados||0)):0;
+  const prods=c.produtos&&c.produtos.length?c.produtos.map(id=>pname(id)).filter(x=>x!=="(removido)"):[];
+  const alvo=prods.length===1?prods[0]:prods.length?"produtos selecionados":"tudo na loja";
+  const fim=c.validade?new Date(c.validade).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"}):"";
+  const E={fogo:["🔥","🔥🔥","💥","⚡","🚨"],pres:["🎁","🎉","🤑","💸","🏷️"],game:["🎮","🕹️","👾","🚀","💎"]};
+  const gancho=["ATENÇÃO, DONO DE SERVIDOR!","Seu servidor merece um upgrade!","Quer economizar no próximo script?","Bora deixar o servidor brabo?","Promoção liberada na DNight Store!","Desconto chegando quente!","Tá esperando o quê?","Só pra quem é rápido:","Chegou a hora de garantir o seu!","Notícia boa pra quem tem servidor:","Corre que é por tempo limitado!","Seu próximo upgrade saiu mais barato!","Hoje tem desconto na DNight Store!","Psiu… tem cupom novo na área!","Quem chegar primeiro, leva!"];
+  const benef=[`Use o cupom ${code} e ganhe ${offTxt} em ${alvo}!`,`${off} OFF em ${alvo} com o cupom ${code}!`,`Cupom ${code} = ${offTxt} pra você!`,`Digite ${code} no carrinho e pague ${off} a menos!`,`Com o código ${code} você leva ${alvo} com ${offTxt}!`,`${offTxt} liberado com o cupom ${code}!`,`Economize ${off} usando ${code} no carrinho!`];
+  const urg=[...(restam?[`Só ${restam} ${restam===1?"uso disponível":"usos disponíveis"}, quem pegar primeiro leva!`,`Apenas ${restam} cupons, depois acabou!`,`Limitado a ${restam} usos. Não fica de fora!`,`São só ${restam} vagas, garante a sua!`]:[]),...(fim?[`Válido só até ${fim}!`,`Acaba dia ${fim}, aproveita!`,`Corre, vale até ${fim}!`]:[]),"Pix aprovado na hora e download liberado na mesma tela!","Entrega automática 24h, pagou, baixou!","Pagamento seguro pelo Mercado Pago.","Suporte de verdade pelo chat da loja.","Aproveita enquanto dá tempo!"];
+  const cta=[`👉 ${link}`,`Acesse: ${link}`,`Garanta o seu: ${link}`,`Compre agora 👉 ${link}`,`Link com o cupom já aplicado: ${link}`,`É só clicar: ${link}`];
+  const modelos=[
+    ()=>`${pick(E.fogo)} ${pick(gancho)}\n${pick(benef)} ${pick(E.pres)}\n${pick(urg)}\n${pick(cta)}`,
+    ()=>`${pick(E.game)} ${pick(benef)}\n${pick(urg)} ${pick(E.fogo)}\n${pick(cta)}`,
+    ()=>`${pick(gancho)} ${pick(E.fogo)}\n\n🏷️ Cupom: *${code}*\n💸 Desconto: *${off}*${restam?`\n⏳ Restam: *${restam} usos*`:""}${fim?`\n📅 Até: *${fim}*`:""}\n\n${pick(cta)}`,
+    ()=>`${pick(E.pres)} CUPOM ${code} ${pick(E.pres)}\n${off} OFF em ${alvo}!\n${pick(urg)}\n${pick(cta)}`,
+    ()=>`${pick(benef)} ${pick(E.fogo)} ${pick(urg)} ${pick(cta)}`,
+    ()=>`@everyone ${pick(E.fogo)} ${pick(gancho)}\n> ${pick(benef)}\n> ${pick(urg)}\n${pick(cta)}`,
+    ()=>`${pick(E.game)} DNight Store ${pick(E.game)}\n${pick(benef)}\n✅ ${pick(["Pix na hora","Entrega automática","Download imediato"])}  ✅ ${pick(["Suporte no chat","Pagamento seguro","Atualizações inclusas"])}\n${pick(urg)}\n${pick(cta)}`,
+    ()=>`${pick(["Não perde essa:","Fica a dica:","Recado rápido:","Só passando pra avisar:"])} ${pick(benef).replace(/!$/,"")} ${pick(E.pres)} ${pick(urg)} ${pick(cta)}`
+  ];
+  const out=[];let tent=0;
+  while(out.length<qtd&&tent++<qtd*40){const f=pick(modelos)();if(!vistas.has(f)){vistas.add(f);out.push(f)}}
+  return out;
+}
+let FR={c:null,vistas:new Set()};
+function abrirFrases(c){FR={c,vistas:new Set()};modal(`<h3>✨ Frases para divulgar o cupom ${esc(c.code)}</h3><p class="note" style="margin:4px 0 12px">Copie e cole no WhatsApp, Discord ou Instagram. Gere quantas quiser: cada clique cria frases novas.</p><div id="frs" style="display:grid;gap:10px;max-height:58vh;overflow:auto;padding-right:4px"></div><div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button data-frmais class="okb">🔄 Gerar mais frases</button><button class="pri" data-mclose>Fechar</button></div>`);$("#mdl").style.width="min(640px,100%)";maisFrases()}
+function maisFrases(){const el=$("#frs");if(!el||!FR.c)return;const novas=frasesCupom(FR.c,6,FR.vistas);
+  el.insertAdjacentHTML("beforeend",novas.map(f=>`<div style="background:var(--field);border:1px solid var(--line2);border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start"><div style="flex:1;white-space:pre-wrap;line-height:1.5;font-size:.92rem">${esc(f)}</div><button class="sm" data-copy="${esc(f)}">Copiar</button></div>`).join(""));
+  if(novas.length)el.lastElementChild.scrollIntoView({behavior:"smooth",block:"nearest"})}
+
 function vendaPessoaHTML(){
   const recent=DB.orders.filter(o=>o.vendaManual).slice(0,30);
   return`<div class="box"><h2>Nova venda para um cliente</h2>
@@ -777,6 +811,8 @@ document.addEventListener("click",async e=>{
   else if(d.of){OF=d.of;render()}
   else if("vadd" in d){VL.push({id:"",q:1,p:""});drawVLines()}
   else if(d.vmode){VMODE=d.vmode;render()}
+  else if(d.cupfr){const c=(CUPS||[]).find(x=>x.code===d.cupfr);if(c)abrirFrases(c)}
+  else if("frmais" in d)maisFrases();
   else if("ofreload" in d){OFS=null;render();loadOfs()}
   else if("cupreload" in d){CUPS=null;render();loadCups()}
   else if(d.oftog){await api("/api/admin/ofertas/"+d.oftog,{method:"PATCH",body:JSON.stringify({ativo:d.on==="1"})});toast(d.on==="1"?"Link ativado.":"Link desativado.");loadOfs()}
@@ -889,7 +925,7 @@ document.addEventListener("submit",async e=>{
       const prods=[...e.target.querySelectorAll("input[name=prod]:checked")].map(x=>+x.value);
       if(!d.todos&&!prods.length){toast("Escolha os produtos ou marque Todos os produtos.");if(btn)btn.disabled=false;return}
       const j=await post("/api/admin/cupons",{novo:true,code:d.code,tipo:d.tipo,valor:+d.valor,max:+d.max||0,validade:d.validade||"",produtos:d.todos?[]:prods});
-      toast("Cupom "+j.cupom.code+" criado!");CUPS=null;render();loadCups();return}
+      toast("Cupom "+j.cupom.code+" criado!");CUPS=null;render();loadCups();abrirFrases(Object.assign({usados:0},j.cupom));return}
     if(f==="venda"){
       const itens=VL.filter(l=>l.id).map(l=>({id:+l.id,q:Math.max(1,parseInt(l.q)||1),p:Math.max(0,+l.p||0)}));
       if(!itens.length){toast("Escolha pelo menos um produto.");if(btn)btn.disabled=false;return}
