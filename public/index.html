@@ -727,8 +727,17 @@ function openOrder(h,wide){ordEl.classList.toggle("wide",!!wide);if(h==null){sto
 $("#oclose").onclick=$("#oscrim").onclick=()=>openOrder(null);
 document.addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(b)navigator.clipboard.writeText(b.dataset.copy).then(()=>toast("Copiado!"),()=>toast("Copie manualmente."))});
 /* download direto: o arquivo vem do próprio servidor da loja */
-document.addEventListener("click",e=>{const b=e.target.closest("[data-dl]");if(!b)return;e.preventDefault();
-  const a=document.createElement("a");a.href=b.dataset.dl;a.download="";document.body.append(a);a.click();a.remove();toast("Download iniciado.")});
+/* download protegido: só funciona logado na conta que comprou; o link real expira em 2 minutos */
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-dl]");if(!b)return;e.preventDefault();
+  if(b.disabled)return;const txt=b.textContent;b.disabled=true;b.textContent="Preparando download…";
+  try{
+    const r=await fetch(b.dataset.dl+(b.dataset.dl.includes("?")?"&":"?")+"json=1",{cache:"no-store"});const j=await r.json().catch(()=>({}));
+    if(!r.ok){
+      if(j.login){const go=()=>{openBuys()};afterLogin=go;openOrder(authHTML("login",j.error));if(j.outraConta&&ME){await api("/api/auth/logout",{}).catch(()=>{});ME=null;drawMe()}}
+      else toast(j.error||"Não foi possível baixar agora.");return}
+    const a=document.createElement("a");a.href=j.url;a.rel="noreferrer";a.download="";document.body.append(a);a.click();a.remove();toast("Download iniciado.");
+  }catch(err){toast("Erro de conexão. Tente de novo.")}
+  finally{b.disabled=false;b.textContent=txt}});
 const keyRow=c=>`<div class="key"><code>${esc(c)}</code><button class="cp" data-copy="${esc(c)}">Copiar</button></div>`;
 const helpHTML=o=>`<p class="helpline">Problema com o pedido? <button type="button" data-openchat="${esc(o.code)}">Fale com o suporte</button></p>`;
 function orderHTML(o){return orderBody(o)+helpHTML(o)}

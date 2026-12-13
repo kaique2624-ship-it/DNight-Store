@@ -241,7 +241,7 @@ const ST={entregue:["Pago e entregue","ok"],pendente:["Aguardando Pix","warn"],s
 const stPill=s=>`<span class="pill ${(ST[s]||[])[1]||""}">${esc((ST[s]||[s])[0])}</span>`;
 
 /* ---- servidor ---- */
-let DB=norm({products:[]}),REV=0,IPOK=false,BLOB=false,MAIL="",GOOGLE=false,tab="painel",editId=0,tt,draft=[],dfile=null,origU="";
+let DB=norm({products:[]}),REV=0,IPOK=false,BLOB=false,PRIV=false,MAIL="",GOOGLE=false,tab="painel",editId=0,tt,draft=[],dfile=null,origU="";
 const pass=()=>sessionStorage.getItem("dn_admin")||"";
 async function api(url,opt={}){
   const r=await fetch(url,{cache:"no-store",...opt,headers:{"X-Admin":pass(),...(opt.body&&typeof opt.body==="string"?{"Content-Type":"application/json"}:{}),...(opt.headers||{})}});
@@ -250,7 +250,7 @@ async function api(url,opt={}){
   if(!r.ok)throw Object.assign(new Error(j.error||"Erro "+r.status),{status:r.status});return j;
 }
 const post=(url,body)=>api(url,{method:"POST",body:JSON.stringify(body||{})});
-async function load(){const j=await api("/api/admin/db");DB=norm(j.db);REV=j.rev;IPOK=j.ip;BLOB=!!j.blob;MAIL=j.mail||"";GOOGLE=!!j.google}
+async function load(){const j=await api("/api/admin/db");DB=norm(j.db);REV=j.rev;IPOK=j.ip;BLOB=!!j.blob;PRIV=!!j.privado;MAIL=j.mail||"";GOOGLE=!!j.google}
 async function commit(fn){
   for(let t=0;t<3;t++){
     await load();const out=fn();
@@ -441,7 +441,10 @@ async function track(q){
         :`<dl class="kv"><dt>Nome</dt><dd>${esc(o.name||"—")}</dd><dt>E-mail informado</dt><dd>${esc(o.email)}</dd><dt>Conta</dt><dd>${o.uid?"Conta não encontrada no Firebase":"Compra sem conta"}</dd></dl>`}</div>
       <div class="box"><h2>📦 Itens e entrega</h2><table><tr><th>Produto</th><th>Qtd</th><th>Preço</th></tr>${o.items.map(i=>`<tr><td>${esc(i.n)}</td><td>${i.q}</td><td>${brl(i.p)}${i.po?` <span class="note" style="text-decoration:line-through">${brl(i.po)}</span>`:""}</td></tr>`).join("")}<tr><td colspan="2"><b>Total</b></td><td><b>${brl(o.total)}</b></td></tr></table>
         ${(o.keys||[]).map(g=>`<p class="note" style="margin-top:10px"><b>${esc(g.name)}:</b> ${g.codes.map(c=>c.startsWith("prod:")?"download do arquivo atual do produto":/^(https?:|arquivo:)/.test(c)?"download (link antigo, agora troca pelo atual)":"chave "+esc(c)).join(", ")}</p>`).join("")}
-        <p class="note" style="margin-top:10px">Downloads feitos: <b>${(o.dls||[]).length}</b></p></div>
+        ${(()=>{const dls=o.dls||[],ips=[...new Set(dls.map(x=>x.ip).filter(Boolean))],lim=(+DB.cfg.maxDl||0)?(+DB.cfg.maxDl)+(o.dlExtra||0):0;
+          return`<p class="note" style="margin-top:10px">Downloads feitos: <b>${dls.length}</b>${lim?` de ${lim} permitidos`:""} · de <b>${ips.length}</b> IP(s) diferente(s)</p>
+          ${ips.length>3?`<p style="margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.4);color:var(--bad);font-weight:700">⚠ Possível compartilhamento: este pedido foi baixado de ${ips.length} lugares diferentes.</p>`:""}
+          ${lim?`<button class="sm" style="margin-top:8px" data-libdl="${esc(o.code)}">+3 downloads para este pedido</button>`:""}`})()}</div>
       <div class="box"><h2>🖥️ Dispositivo da compra</h2><dl class="kv"><dt>IP</dt><dd>${esc(o.ip||"—")}</dd><dt>Navegador</dt><dd style="font-size:.8rem;white-space:normal">${esc(o.ua||"—")}</dd><dt>Login</dt><dd>${esc(o.prov==="google"?"Google":o.prov==="senha"?"E-mail e senha":"—")}</dd></dl></div>
       <div class="box"><h2>📚 Histórico do cliente</h2><div class="kpis" style="grid-template-columns:repeat(3,1fr);margin-bottom:10px"><div class="kpi" style="padding:10px"><small>Pedidos</small><b style="font-size:1.2rem">${j.historico.pedidos}</b></div><div class="kpi" style="padding:10px"><small>Pagos</small><b style="font-size:1.2rem">${j.historico.pagos}</b></div><div class="kpi" style="padding:10px"><small>Gasto</small><b style="font-size:1.2rem">${brl(j.historico.gasto)}</b></div></div>
         <table>${j.historico.lista.map(x=>`<tr><td>${x.code===o.code?"<b>"+esc(x.code)+"</b>":`<a href="#" data-track="${esc(x.code)}">${esc(x.code)}</a>`}</td><td>${dt(x.at)}</td><td>${brl(x.total)}</td><td>${stPill(x.status)}</td></tr>`).join("")}</table>
@@ -639,10 +642,11 @@ VIEWS.pedidos=()=>{
   const q=OQ.toLowerCase(),l=DB.orders.filter(o=>(OF==="todos"||o.status===OF)&&(!q||(o.code+" "+o.email+" "+(o.name||"")).toLowerCase().includes(q)));
   return`<div class="box"><h2>Configuração da entrega</h2><div class="g">
   <label>Modo<select id="cm"><option value="pix" ${DB.cfg.mode!=="manual"?"selected":""}>Mercado Pago: QR Code Pix automático, entrega quando pagar</option><option value="manual" ${DB.cfg.mode==="manual"?"selected":""}>Manual: entrego após confirmar o pagamento</option></select></label>
-  <label>Chave Pix (só no modo manual)<input id="cx" value="${esc(DB.cfg.pix)}"></label><div><button class="pri" data-csave>Salvar</button></div></div>
+  <label>Chave Pix (só no modo manual)<input id="cx" value="${esc(DB.cfg.pix)}"></label>
+  <label>Limite de downloads por pedido<input id="cdl" type="number" min="0" value="${esc(DB.cfg.maxDl||0)}"><small class="note" style="font-weight:500">0 = sem limite</small></label><div><button class="pri" data-csave>Salvar</button></div></div>
   <p class="note" style="margin-top:10px">${IPOK?"✅ Token do Mercado Pago configurado no servidor.":"⚠ Falta o token do Mercado Pago (MERCADOPAGO_ACCESS_TOKEN) nas variáveis da Vercel."}</p></div>
   <div class="box tw"><h2>Pedidos <span class="pill">${l.length}</span><span class="r"><div class="seg">${[["todos","Todos"],["entregue","Pagos"],["pendente","Aguardando"],["expirado","Expirados"],["sem_chaves","Sem arquivo"]].map(([k,t])=>`<button data-of="${k}" aria-pressed="${k===OF}">${t}</button>`).join("")}</div><input id="oq" placeholder="Buscar código, nome ou e-mail" value="${esc(OQ)}" style="width:230px"><button class="sm" data-reload>↻</button></span></h2>
-  <table><tr><th>Código</th><th>Data</th><th>Cliente</th><th>Itens</th><th>Total</th><th>Pagamento</th><th>Status</th><th></th></tr>${l.map(o=>`<tr><td><b>${esc(o.code)}</b></td><td>${dt(o.at)}</td><td>${o.name?esc(o.name)+"<br>":""}<span class="note">${esc(o.email)}</span></td><td class="note">${esc(o.items.map(i=>i.q+"× "+i.n).join(", ").slice(0,50))}</td><td>${brl(o.total)}</td><td>${o.capture?esc(o.capture==="pix"?"Pix":o.capture):o.paidManual?"Manual":"—"}</td><td>${stPill(o.status)}</td><td><button class="sm" data-track="${esc(o.code)}">Rastrear</button> ${o.status!=="entregue"?`<button class="sm okb" data-deliver="${o.code}">Entregar</button>`:""}</td></tr>`).join("")||'<tr><td colspan="8" class="note">Sem pedidos.</td></tr>'}</table></div>`};
+  <table><tr><th>Código</th><th>Data</th><th>Cliente</th><th>Itens</th><th>Total</th><th>Pagamento</th><th>Status</th><th></th></tr>${l.map(o=>`<tr><td><b>${esc(o.code)}</b></td><td>${dt(o.at)}</td><td>${o.name?esc(o.name)+"<br>":""}<span class="note">${esc(o.email)}</span></td><td class="note">${esc(o.items.map(i=>i.q+"× "+i.n).join(", ").slice(0,50))}</td><td>${brl(o.total)}</td><td>${o.capture?esc(o.capture==="pix"?"Pix":o.capture):o.paidManual?"Manual":"—"}</td><td>${stPill(o.status)}${new Set((o.dls||[]).map(x=>x.ip)).size>3?' <span class="pill bad" title="Baixado de muitos lugares diferentes">⚠ compartilhado?</span>':""}</td><td><button class="sm" data-track="${esc(o.code)}">Rastrear</button> ${o.status!=="entregue"?`<button class="sm okb" data-deliver="${o.code}">Entregar</button>`:""}</td></tr>`).join("")||'<tr><td colspan="8" class="note">Sem pedidos.</td></tr>'}</table></div>`};
 
 /* ================= PRODUTOS ================= */
 const phHTML=()=>draft.length?draft.map((u,i)=>`<div class="pc"><img src="${esc(u)}" alt="Foto ${i+1}">${i===0?'<span class="cv2">Capa</span>':`<button type="button" data-pcover="${i}">Tornar capa</button>`}<button type="button" class="dan" data-prem="${i}">Remover</button></div>`).join(""):'<span class="note">Nenhuma foto ainda.</span>';
@@ -656,13 +660,19 @@ function compress(file,max=900,q=.74){return new Promise((res,rej)=>{
   img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("img"))};img.src=u})}
 const mb=n=>n>=1048576?(n/1048576).toFixed(1).replace(".",",")+" MB":Math.max(1,Math.round(n/1024))+" KB";
 const localDT=s=>{if(!s)return"";const d=new Date(s);if(isNaN(d))return"";const z=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())+"T"+z(d.getHours())+":"+z(d.getMinutes())};
+const isPrivUrl=u=>/\.private\.blob\.vercel-storage\.com\//.test(u||"");
+const protPill=(fid,u)=>fid&&isPrivUrl(fid)?'<span class="pill ok">🔒 Protegido</span>':(fid||u)?'<span class="pill warn">⚠ Link público</span>':"";
 function delivInfo(){
   const u=($('[data-form="prod"] [name=u]')||{}).value;
-  if(dfile)return`<b>Entrega atual:</b> arquivo <b>📦 ${esc(dfile.fn)}</b> <span class="note">(${mb(dfile.fz||0)})</span>`;
-  if(u)return`<b>Entrega atual:</b> link <span class="note">${esc(u.slice(0,70))}</span>`;
+  const aviso=`<p class="note" style="margin-top:8px;color:var(--warn)">⚠ Este link é público: quem tiver o endereço consegue baixar sem passar pela loja. ${PRIV?"Para proteger, envie o arquivo pelo botão <b>Enviar arquivo</b>.":"Conecte o armazenamento privado (aba Dados e backup) e envie o arquivo pela loja."}</p>`;
+  if(dfile)return`<b>Entrega atual:</b> arquivo <b>📦 ${esc(dfile.fn)}</b> <span class="note">(${mb(dfile.fz||0)})</span> ${protPill(dfile.fid)}${isPrivUrl(dfile.fid)?'<p class="note" style="margin-top:8px;color:var(--ok)">🔒 Arquivo privado: só quem comprou baixa, logado na própria conta, com um link que vence em 2 minutos.</p>':aviso}`;
+  if(u)return`<b>Entrega atual:</b> link <span class="note">${esc(u.slice(0,70))}</span> ${protPill("",u)}${aviso}`;
   return'<span class="note">Sem arquivo nem link: a entrega usa só as chaves cadastradas.</span>';
 }
-VIEWS.produtos=()=>{
+const protBanner=()=>{const pub=DB.products.filter(p=>p.a&&(p.u||(p.fid&&!isPrivUrl(p.fid))));
+  if(!PRIV)return`<div class="box" style="border-color:rgba(255,181,71,.5)"><p class="note" style="color:var(--warn)">⚠ <b>Downloads ainda não estão protegidos.</b> Falta conectar o armazenamento privado "dnight-arquivos-privados" ao projeto na Vercel. Depois disso, envie os arquivos dos produtos pelo botão <b>Enviar arquivo</b>.</p></div>`;
+  return pub.length?`<div class="box" style="border-color:rgba(255,181,71,.5)"><p class="note" style="color:var(--warn)">⚠ <b>${pub.length} produto(s) com link público</b> (${esc(pub.map(p=>p.n).join(", ").slice(0,120))}). Quem tiver esse link baixa sem passar pela loja. Edite cada um e envie o arquivo pelo botão <b>Enviar arquivo</b> para ficar 🔒 protegido.</p></div>`:""};
+VIEWS.produtos=()=>protBanner()+(()=>{
   const e=DB.products.find(p=>p.id===editId)||{n:"",d:"",p:"",cost:"",s:0,u:"",c:"Geral",e:"🛍️",c1:"#9be7ff",c2:"#2f7bff",a:true};
   const mailNote=MAIL?"":` <span class="note">(configure os e-mails na aba E-mails para usar)</span>`;
   return `<div class="box"><h2>${editId?"Editar produto · "+esc(e.n):"Novo produto"}${editId?`<span class="r"><button type="button" data-cancel>Cancelar edição</button></span>`:""}</h2>
@@ -699,9 +709,9 @@ VIEWS.produtos=()=>{
   </form></div>
   <div class="box tw"><h2>Produtos <span class="pill">${DB.products.length}</span></h2><table><tr><th></th><th>Nome</th><th>Categoria</th><th>Preço</th><th>Custo</th><th>Estoque</th><th>Entrega</th><th>Loja</th><th></th></tr>
   ${DB.products.slice().reverse().map(p=>`<tr><td><img class="tn" src="${esc((p.f&&p.f[0])||"samp.png")}" alt=""></td><td><b>${esc(p.n)}</b>${p.v?` <span class="pill">v${p.v}</span>`:""}</td><td>${esc(p.c)}</td><td>${promoOn(p)?`<span class="note" style="text-decoration:line-through">${brl(p.p)}</span><br><b style="color:var(--ok)">${brl(p.pp)}</b>`:brl(p.p)}</td><td>${brl(p.cost)}</td>
-   <td class="${p.s<=3?"low":""}">${p.s}</td><td class="note">${p.fid?"📦 Arquivo":p.u?"🔗 Link":p.k.length?"🔑 Chaves":"—"}</td><td>${p.a?'<span class="pill ok">Visível</span>':'<span class="pill">Oculto</span>'}</td>
+   <td class="${p.s<=3?"low":""}">${p.s}</td><td class="note">${p.fid?"📦 Arquivo":p.u?"🔗 Link":p.k.length?"🔑 Chaves":"—"} ${protPill(p.fid,p.u)}</td><td>${p.a?'<span class="pill ok">Visível</span>':'<span class="pill">Oculto</span>'}</td>
    <td><button class="sm" data-edit="${p.id}">Editar</button> ${MAIL?`<button class="sm" data-campnew="${p.id}">✉️</button>`:""} <button class="sm dan" data-del="${p.id}">Excluir</button></td></tr>`).join("")||'<tr><td colspan="9">Nenhum produto cadastrado.</td></tr>'}
-  </table></div>`};
+  </table></div>`})();
 VIEWS.produtos.after=()=>{const f=$('[data-form="prod"]');if(!f)return;origU=(f.elements.u.value||"").trim();
   f.elements.u.addEventListener("input",()=>{if(f.elements.u.value.trim()&&f.elements.u.value.trim()!==origU&&dfile){dfile=null;toast("O link novo vai substituir o arquivo enviado.");const fi=$("#fileinfo");if(fi)fi.innerHTML=delivInfo()}else{const fi=$("#fileinfo");if(fi)fi.innerHTML=delivInfo()}
     const u=$("#avUpd");if(u&&MAIL)u.checked=true});
@@ -788,6 +798,9 @@ VIEWS.dados=()=>{
   const rev=DB.sales.reduce((s,r)=>s+r.q*r.price,0),buy=DB.purchases.reduce((s,r)=>s+r.q*r.cost,0),stk=DB.products.reduce((s,p)=>s+p.s*(+p.cost||0),0),low=DB.products.filter(p=>p.s<=3);
   return`<div class="kpis"><div class="kpi"><small>Receita total (todas as vendas)</small><b>${brl(rev)}</b></div><div class="kpi"><small>Gasto em compras</small><b>${brl(buy)}</b></div><div class="kpi"><small>Saldo</small><b>${brl(rev-buy)}</b></div><div class="kpi"><small>Valor do estoque (custo)</small><b>${brl(stk)}</b></div></div>
   <div class="box"><h2>Estoque baixo (3 ou menos)</h2>${low.length?low.map(p=>`<div style="padding:4px 0">${esc(p.n)} — <span class="low">${p.s} un.</span></div>`).join(""):'<p class="note">Nenhum produto com estoque baixo.</p>'}</div>
+  <div class="box"><h2>🔒 Proteção dos downloads ${PRIV?'<span class="pill ok">Armazenamento privado conectado</span>':'<span class="pill bad">Não conectado</span>'}</h2>
+   <p class="note" style="margin-bottom:12px">Arquivos enviados pela loja ficam num armazenamento privado: o download só funciona para quem comprou, logado na própria conta, com um link que vence em 2 minutos. Links externos (MediaFire, Drive…) continuam públicos.</p>
+   <button data-testpriv ${PRIV?"":"disabled"}>Testar proteção</button><div id="tpout" style="margin-top:10px"></div></div>
   <div class="box"><h2>Backup</h2><p class="note" style="margin-bottom:12px">Os dados ficam no Firebase (Firestore) e os arquivos dos jogos no Vercel Blob. Uma atualização do site não apaga nada disso. Mesmo assim, exporte um backup de vez em quando.</p>
    <div class="prow"><button data-export>⬇ Exportar backup (.json)</button><button data-import>⬆ Importar backup</button><button class="dan" data-reset>Restaurar exemplos</button></div></div>`};
 
@@ -809,6 +822,8 @@ document.addEventListener("click",async e=>{
   else if(d.q!==undefined){const t=$("#rtxt");t.value=QUICK[+d.q];t.focus()}
   else if(d.tkst){await post("/api/admin/suporte/"+encodeURIComponent(CUR),{status:d.tkst});toast(d.tkst==="fechado"?"Conversa marcada como resolvida.":"Conversa reaberta.");await loadTk();openTk(CUR)}
   else if(d.of){OF=d.of;render()}
+  else if("testpriv" in d){$("#tpout").innerHTML='<p class="note">Testando…</p>';const j=await post("/api/admin/teste-privado");$("#tpout").innerHTML=j.etapas.map(x=>`<div style="padding:3px 0;color:${x.startsWith("✔")?"var(--ok)":"var(--bad)"}">${esc(x)}</div>`).join("")}
+  else if(d.libdl){await post("/api/admin/liberar-downloads/"+d.libdl,{n:3});toast("Liberados mais 3 downloads.");await load();track(TRQ)}
   else if("vadd" in d){VL.push({id:"",q:1,p:""});drawVLines()}
   else if(d.vmode){VMODE=d.vmode;render()}
   else if(d.cupfr){const c=(CUPS||[]).find(x=>x.code===d.cupfr);if(c)abrirFrases(c)}
@@ -830,7 +845,7 @@ document.addEventListener("click",async e=>{
       p.k.push(...ls);p.s+=ls.length;return ls.length});
     toast(n?n+" chave(s) adicionada(s)":"Nenhuma chave nova.");render()}
   else if(d.kclear){if(confirm("Apagar todas as chaves livres deste jogo?")){await commit(()=>{const p=DB.products.find(x=>x.id==d.kclear);p.s=Math.max(0,p.s-p.k.length);p.k=[]});render()}}
-  else if("csave" in d){const mode=$("#cm").value,pix=$("#cx").value.trim();await commit(()=>{DB.cfg.mode=mode;DB.cfg.pix=pix});toast("Salvo.");render()}
+  else if("csave" in d){const mode=$("#cm").value,pix=$("#cx").value.trim(),mdl=Math.max(0,parseInt($("#cdl").value)||0);await commit(()=>{DB.cfg.mode=mode;DB.cfg.pix=pix;DB.cfg.maxDl=mdl});toast("Salvo.");render()}
   else if(d.deliver){if(!confirm("O pagamento realmente caiu? O cliente vai receber o produto."))return;const j=await post("/api/admin/deliver/"+d.deliver);await load();toast(j.status==="entregue"?"Pedido entregue.":"Sem arquivo ou chaves para entregar. Cadastre no produto.");if(tab==="rastrear")track(TRQ);else render()}
   else if("reload" in d){await load();render()}
   else if("emreload" in d)VIEWS.emails.after();
@@ -872,9 +887,9 @@ $("#pfile").addEventListener("change",async e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
   const el=$("#fileinfo");if(el)el.innerHTML='<span class="note">Enviando arquivo…</span>';
   try{
-    if(BLOB){
+    if(BLOB||PRIV){
       const {upload}=await import(window.BLOB_CLIENT||"https://esm.sh/@vercel/blob@2.9.0/client");
-      const b=await upload("jogos/"+f.name.replace(/[^\w.\-]+/g,"_"),f,{access:"public",handleUploadUrl:"/api/blob",clientPayload:pass(),multipart:f.size>25e6,
+      const b=await upload("jogos/"+f.name.replace(/[^\w.\-]+/g,"_"),f,{access:PRIV?"private":"public",handleUploadUrl:PRIV?"/api/blob?privado=1":"/api/blob",clientPayload:pass(),multipart:f.size>25e6,
         onUploadProgress:p=>{const x=$("#fileinfo");if(x&&p&&p.percentage!=null)x.innerHTML=`<span class="note">Enviando… ${Math.round(p.percentage)}%</span>`}});
       dfile={fid:b.url,fn:f.name,fz:f.size};
     }else{const j=await api("/api/admin/upload",{method:"POST",headers:{"Content-Type":"application/octet-stream"},body:f});dfile={fid:j.fid,fn:f.name,fz:j.fz}}
