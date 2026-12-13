@@ -709,7 +709,7 @@ VIEWS.produtos=()=>protBanner()+(()=>{
   </form></div>
   <div class="box tw"><h2>Produtos <span class="pill">${DB.products.length}</span></h2><table><tr><th></th><th>Nome</th><th>Categoria</th><th>Preço</th><th>Custo</th><th>Estoque</th><th>Entrega</th><th>Loja</th><th></th></tr>
   ${DB.products.slice().reverse().map(p=>`<tr><td><img class="tn" src="${esc((p.f&&p.f[0])||"samp.png")}" alt=""></td><td><b>${esc(p.n)}</b>${p.v?` <span class="pill">v${p.v}</span>`:""}</td><td>${esc(p.c)}</td><td>${promoOn(p)?`<span class="note" style="text-decoration:line-through">${brl(p.p)}</span><br><b style="color:var(--ok)">${brl(p.pp)}</b>`:brl(p.p)}</td><td>${brl(p.cost)}</td>
-   <td class="${p.s<=3?"low":""}">${p.s}</td><td class="note">${p.fid?"📦 Arquivo":p.u?"🔗 Link":p.k.length?"🔑 Chaves":"—"} ${protPill(p.fid,p.u)}</td><td>${p.a?'<span class="pill ok">Visível</span>':'<span class="pill">Oculto</span>'}</td>
+   <td class="${p.s<=3?"low":""}">${p.s}</td><td class="note">${p.fid?"📦 Arquivo":p.u?"🔗 Link":p.k.length?"🔑 Chaves":"—"} ${protPill(p.fid,p.u)}</td><td><button class="sm ${p.a?"okb":""}" data-vis="${p.id}" title="Clique para ${p.a?"ocultar":"mostrar"} na loja">${p.a?"👁 Visível":"🙈 Oculto"}</button></td>
    <td><button class="sm" data-edit="${p.id}">Editar</button> ${MAIL?`<button class="sm" data-campnew="${p.id}">✉️</button>`:""} <button class="sm dan" data-del="${p.id}">Excluir</button></td></tr>`).join("")||'<tr><td colspan="9">Nenhum produto cadastrado.</td></tr>'}
   </table></div>`})();
 VIEWS.produtos.after=()=>{const f=$('[data-form="prod"]');if(!f)return;origU=(f.elements.u.value||"").trim();
@@ -823,6 +823,7 @@ document.addEventListener("click",async e=>{
   else if(d.tkst){await post("/api/admin/suporte/"+encodeURIComponent(CUR),{status:d.tkst});toast(d.tkst==="fechado"?"Conversa marcada como resolvida.":"Conversa reaberta.");await loadTk();openTk(CUR)}
   else if(d.of){OF=d.of;render()}
   else if("testpriv" in d){$("#tpout").innerHTML='<p class="note">Testando…</p>';const j=await post("/api/admin/teste-privado");$("#tpout").innerHTML=j.etapas.map(x=>`<div style="padding:3px 0;color:${x.startsWith("✔")?"var(--ok)":"var(--bad)"}">${esc(x)}</div>`).join("")}
+  else if(d.vis){const id=+d.vis;const on=await commit(()=>{const p=DB.products.find(x=>x.id===id);p.a=!p.a;return p.a});toast(on?"Produto visível na loja.":"Produto ocultado da loja.");render()}
   else if(d.libdl){await post("/api/admin/liberar-downloads/"+d.libdl,{n:3});toast("Liberados mais 3 downloads.");await load();track(TRQ)}
   else if("vadd" in d){VL.push({id:"",q:1,p:""});drawVLines()}
   else if(d.vmode){VMODE=d.vmode;render()}
@@ -864,7 +865,8 @@ document.addEventListener("click",async e=>{
   else if("addurl" in d){const u=$("#purl").value.trim();if(!/^(https?:\/\/|data:image\/)/i.test(u))return toast("Cole um link que comece com https://");if(draft.length>=6)return toast("Máximo de 6 fotos.");draft.push(u);$("#purl").value="";drawPh()}
   else if(d.prem!==undefined){draft.splice(+d.prem,1);drawPh()}
   else if(d.pcover!==undefined){const [x]=draft.splice(+d.pcover,1);draft.unshift(x);drawPh()}
-  else if(d.del){const id=+d.del;if(!confirm("Excluir este produto?"))return;
+  else if(d.del){const id=+d.del,pp=DB.products.find(x=>x.id===id);const temVenda=DB.sales.some(r=>r.pid===id)||DB.orders.some(o=>o.items.some(i=>i.id===id));
+    if(!confirm(temVenda?`"${pp.n}" já tem vendas, então ele NÃO será apagado: vai só ficar OCULTO na loja (quem comprou continua baixando). Continuar?`:`Excluir "${pp.n}" de vez?`))return;
     const m=await commit(()=>{if(DB.sales.some(r=>r.pid===id)||DB.purchases.some(r=>r.pid===id)||DB.orders.some(o=>o.items.some(i=>i.id===id))){DB.products.find(p=>p.id===id).a=false;return"Tem vendas: foi apenas ocultado da loja (quem comprou continua baixando)."}
       DB.products=DB.products.filter(p=>p.id!==id);return"Produto excluído."});toast(m);render()}
   else if("export" in d){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(DB,null,2)],{type:"application/json"}));a.download="loja-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(a.href)}
