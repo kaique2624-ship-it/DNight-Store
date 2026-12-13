@@ -157,6 +157,18 @@ dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;font-weight:600;word-break:break-w
 .bars{display:grid;gap:6px;font-size:.84rem;color:var(--muted)}
 .bars .b{display:grid;grid-template-columns:30px 1fr 34px;gap:10px;align-items:center}
 .bars i{height:9px;border-radius:999px;background:var(--field);overflow:hidden;display:block}.bars i span{display:block;height:100%;background:#ffc94d;border-radius:999px}
+.vl{display:grid;grid-template-columns:minmax(0,1fr) 90px 150px 40px;gap:10px;align-items:end;margin-bottom:10px}
+.vl .x{height:42px;width:40px;padding:0;justify-content:center}
+.vtot{display:flex;gap:16px;align-items:baseline;flex-wrap:wrap;padding:14px 16px;border-radius:14px;background:var(--field);border:1px solid var(--line2);margin:6px 0 14px}
+.vtot b{font-size:1.6rem;letter-spacing:-.02em}
+.opt{display:flex;gap:12px;flex-wrap:wrap}
+.opt label{flex:1 1 260px;display:flex;gap:10px;align-items:flex-start;padding:14px;border-radius:14px;border:1px solid var(--line2);background:var(--field);cursor:pointer;color:var(--ink)}
+.opt label:has(input:checked){border-color:var(--acc);box-shadow:0 0 0 3px rgba(59,102,255,.18)}
+.opt input[type=radio]{width:auto;margin:3px 0 0;accent-color:var(--acc);flex:none}
+.opt label span{display:block;font-size:.92rem}
+.opt small{display:block;color:var(--muted);font-weight:500;margin-top:3px}
+.copyrow{display:flex;gap:8px}.copyrow input{font-size:.85rem}
+@media (max-width:700px){.vl{grid-template-columns:1fr 70px 110px 40px}}
 .prog{height:8px;border-radius:999px;background:var(--field);overflow:hidden;border:1px solid var(--line)}
 .prog i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .4s}
 .modal-bg{position:fixed;inset:0;background:rgba(2,4,12,.7);z-index:80;display:none;place-items:center;padding:16px}
@@ -186,6 +198,7 @@ dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;font-weight:600;word-break:break-w
   <button class="nb" data-tab="suporte"><span class="i">💬</span>Suporte<span class="cnt" id="supcnt" hidden>0</span></button>
   <button class="nb" data-tab="avaliacoes"><span class="i">⭐</span>Avaliações<span class="cnt" id="avcnt" hidden style="background:var(--warn);color:#1a1200">0</span></button>
   <div class="nav-l">Loja</div>
+  <button class="nb" data-tab="venda"><span class="i">💳</span>Venda para cliente</button>
   <button class="nb" data-tab="pedidos"><span class="i">🧾</span>Pedidos</button>
   <button class="nb" data-tab="produtos"><span class="i">🎮</span>Produtos</button>
   <button class="nb" data-tab="emails"><span class="i">✉️</span>E-mails e promoções</button>
@@ -193,7 +206,7 @@ dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;font-weight:600;word-break:break-w
   <div class="nav-l">Estoque</div>
   <button class="nb" data-tab="chaves"><span class="i">🔑</span>Chaves</button>
   <button class="nb" data-tab="compras"><span class="i">📥</span>Compras</button>
-  <button class="nb" data-tab="vendas"><span class="i">📤</span>Vendas manuais</button>
+  <button class="nb" data-tab="vendas"><span class="i">📤</span>Saída de estoque</button>
   <button class="nb" data-tab="dados"><span class="i">💾</span>Dados e backup</button>
   <div class="foot"><a class="btn" href="/" target="_blank">↗ Ver loja</a><button data-logout class="ghost">Sair do admin</button></div>
 </aside>
@@ -259,7 +272,7 @@ async function start(){
   try{await load();$("#loginv").innerHTML="";$("#app").hidden=false;go(location.hash.slice(1)||tab);pollSup()}
   catch(e){if(e.status!==401)$("#loginv").innerHTML=`<div class="box" style="margin:30px">Não foi possível falar com o servidor: ${esc(e.message)}</div>`}
 }
-const TITLES={painel:["Painel","Vendas, quedas e desempenho da loja"],rastrear:["Rastrear pedido","Tudo sobre uma compra: pagamento, conta e downloads"],suporte:["Suporte","Mensagens dos clientes"],avaliacoes:["Avaliações","Opiniões e notas dos compradores · só o admin vê"],pedidos:["Pedidos","Todos os pedidos e entrega manual"],produtos:["Produtos","Catálogo, promoções e arquivos"],emails:["E-mails e promoções","Avisos para os clientes"],clientes:["Clientes","Contas cadastradas"],chaves:["Chaves","Entrega automática por chave"],compras:["Compras","Entrada de estoque"],vendas:["Vendas manuais","Saída de estoque fora do site"],dados:["Dados e backup","Estoque baixo, backup e restauração"]};
+const TITLES={painel:["Painel","Vendas, quedas e desempenho da loja"],rastrear:["Rastrear pedido","Tudo sobre uma compra: pagamento, conta e downloads"],suporte:["Suporte","Mensagens dos clientes"],avaliacoes:["Avaliações","Opiniões e notas dos compradores · só o admin vê"],venda:["Venda para cliente","Crie uma venda com preço especial e mande o Pix para a pessoa"],pedidos:["Pedidos","Todos os pedidos e entrega manual"],produtos:["Produtos","Catálogo, promoções e arquivos"],emails:["E-mails e promoções","Avisos para os clientes"],clientes:["Clientes","Contas cadastradas"],chaves:["Chaves","Entrega automática por chave"],compras:["Compras","Entrada de estoque"],vendas:["Saída de estoque","Registre vendas feitas fora do site (só controle de estoque)"],dados:["Dados e backup","Estoque baixo, backup e restauração"]};
 const VIEWS={};
 function go(t){
   if(!TITLES[t])t="painel";
@@ -500,6 +513,48 @@ function drawAv(){
     <form data-form="avresp" data-id="${esc(a.id)}"><textarea name="r" placeholder="${a.resposta?"Editar sua resposta ao comprador…":"Responder ao comprador (ele vê em Minhas compras e recebe por e-mail)…"}" maxlength="1000"></textarea><button class="pri">${a.resposta?"Atualizar":"Responder"}</button></form></div>`).join("")||'<p class="note">Nenhuma avaliação neste filtro.</p>'}</div>`;
 }
 
+/* ================= VENDA PARA CLIENTE (preço especial) ================= */
+let VL=[{id:"",q:1,p:""}],VCLI=null;
+const prodOpts=sel=>'<option value="">Escolha o produto…</option>'+DB.products.map(p=>`<option value="${p.id}" ${+sel===p.id?"selected":""}>${esc(p.n)} · ${brl(promoOn(p)?p.pp:p.p)}${p.a?"":" (oculto)"}</option>`).join("");
+const normalDe=id=>{const p=DB.products.find(x=>x.id===+id);return p?(promoOn(p)?+p.pp:+p.p):0};
+function vTotals(){let t=0,n=0;VL.forEach(l=>{if(!l.id)return;t+=(+l.p||0)*(+l.q||1);n+=normalDe(l.id)*(+l.q||1)});return{t:Math.round(t*100)/100,n:Math.round(n*100)/100}}
+function drawVTot(){const el=$("#vtot");if(!el)return;const {t,n}=vTotals();el.innerHTML=`<span class="note">Total da venda</span><b>${brl(t)}</b>${n&&Math.abs(n-t)>.009?`<span class="note">preço normal ${brl(n)} · <b style="font-size:1rem;color:${t<n?"var(--ok)":"var(--warn)"}">${t<n?"desconto de "+brl(n-t)+" ("+Math.round((1-t/n)*100)+"%)":"acréscimo de "+brl(t-n)}</b></span>`:""}`}
+const vLinesHTML=()=>VL.map((l,i)=>`<div class="vl"><label>Produto<select data-vl="${i}" data-k="id">${prodOpts(l.id)}</select></label><label>Qtd<input type="number" min="1" value="${l.q}" data-vl="${i}" data-k="q"></label><label>Preço unitário (R$)<input type="number" min="0" step="0.01" value="${esc(l.p)}" data-vl="${i}" data-k="p" placeholder="0,00"></label><button type="button" class="x dan" data-vrem="${i}" ${VL.length<2?"disabled":""} title="Remover">✕</button></div>`).join("");
+function drawVLines(){const el=$("#vlines");if(el)el.innerHTML=vLinesHTML();drawVTot()}
+VIEWS.venda=()=>{
+  const recent=DB.orders.filter(o=>o.vendaManual).slice(0,30);
+  return`<div class="box"><h2>Nova venda para um cliente</h2>
+  <form data-form="venda" autocomplete="off">
+    <div class="g" style="margin-bottom:14px"><label>E-mail do cliente<input name="email" type="email" list="clis" required placeholder="cliente@gmail.com"><datalist id="clis">${(VCLI||[]).map(c=>`<option value="${esc(c.email)}">${esc(c.nome||"")}</option>`).join("")}</datalist></label>
+    <label>Nome (opcional)<input name="nome" maxlength="60" placeholder="Nome do cliente"></label></div>
+    <div class="sect" style="margin-bottom:8px">Produtos e preços</div>
+    <div id="vlines">${vLinesHTML()}</div>
+    <button type="button" class="sm" data-vadd>+ Adicionar outro produto</button>
+    <div class="vtot" id="vtot"></div>
+    <div class="sect" style="margin-bottom:8px">Pagamento</div>
+    <div class="opt" style="margin-bottom:12px">
+      <label><input type="radio" name="modo" value="pix" checked><span><b>Gerar Pix para o cliente pagar</b><small>Você manda o link ou o código. Quando ele pagar, o produto é entregue sozinho.</small></span></label>
+      <label><input type="radio" name="modo" value="pago"><span><b>Já recebi / entregar agora</b><small>Para pagamento combinado por fora ou brinde. Entrega na hora e manda o e-mail de agradecimento.</small></span></label></div>
+    <div class="g"><label>Pix válido por<select name="validade"><option value="1">1 hora</option><option value="24" selected>24 horas</option><option value="72">3 dias</option><option value="168">7 dias</option></select></label>
+    <label class="chk" style="align-self:center"><input type="checkbox" name="enviarEmail" ${MAIL?"checked":""} ${MAIL?"":"disabled"}> Enviar o link de pagamento por e-mail</label>
+    <label class="wide">Observação interna (só você vê)<input name="obs" maxlength="300" placeholder="Ex.: combinado no Discord, desconto de parceiro…"></label>
+    <div><button class="pri" style="padding:12px 22px">Criar venda</button></div></div>
+  </form></div>
+  <div class="box tw"><h2>Vendas criadas por você <span class="pill">${recent.length}</span><span class="r"><button class="sm" data-reload>↻</button></span></h2><table><tr><th>Código</th><th>Data</th><th>Cliente</th><th>Itens</th><th>Total</th><th>Status</th><th></th></tr>
+  ${recent.map(o=>`<tr><td><b>${esc(o.code)}</b></td><td>${dt(o.at)}</td><td>${o.name?esc(o.name)+"<br>":""}<span class="note">${esc(o.email)}</span></td><td class="note">${esc(o.items.map(i=>i.q+"× "+i.n+" ("+brl(i.p)+")").join(", ").slice(0,60))}</td><td>${brl(o.total)}</td><td>${stPill(o.status)}</td><td>${o.status==="pendente"?`<button class="sm" data-copy="${esc(location.origin+"/?pedido="+o.code+"&t="+o.token)}">Copiar link</button> `:""}<button class="sm" data-track="${esc(o.code)}">Rastrear</button></td></tr>`).join("")||'<tr><td colspan="7" class="note">Nenhuma venda criada ainda.</td></tr>'}</table></div>`};
+VIEWS.venda.after=()=>{drawVTot();if(!VCLI)api("/api/admin/clientes").then(j=>{VCLI=j.clientes;const d=$("#clis");if(d)d.innerHTML=VCLI.map(c=>`<option value="${esc(c.email)}">${esc(c.nome||"")}</option>`).join("")}).catch(()=>{})};
+function vendaResult(j,d){
+  const wa=`Olá${d.nome?" "+d.nome.split(" ")[0]:""}! Seu pedido ${j.code} na DNight Store está pronto 🎮\nTotal: ${brl(j.total)}\nPague com Pix por este link e receba na hora:\n${j.link}`;
+  modal(j.entregue?`<h3>✅ Venda entregue</h3><p class="note" style="margin:8px 0 14px">Pedido <b>${esc(j.code)}</b> de ${brl(j.total)} criado e entregue para ${esc(d.email)}.${j.emailEnviado?" O cliente recebeu o e-mail de agradecimento.":""}${j.contaVinculada?" Já aparece em Minhas compras.":""}</p>
+      <div class="copyrow"><input readonly value="${esc(j.link)}"><button data-copy="${esc(j.link)}">Copiar link</button></div><div style="margin-top:14px;text-align:right"><button data-track="${esc(j.code)}" data-mclose>Rastrear</button> <button class="pri" data-mclose>Fechar</button></div>`
+    :`<h3>💳 Venda criada: ${esc(j.code)}</h3><p class="note" style="margin:6px 0 12px">Total <b>${brl(j.total)}</b>. Mande o link ou o Pix para o cliente. Quando ele pagar, o produto é entregue automaticamente.${j.emailEnviado?" O link também foi enviado por e-mail.":""}</p>
+      <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">${j.qr64?`<img src="data:image/png;base64,${j.qr64}" alt="QR Code Pix" style="width:150px;height:150px;border-radius:12px;background:#fff;padding:6px">`:""}
+      <div style="flex:1;min-width:220px;display:grid;gap:8px"><span class="note">Link do pedido</span><div class="copyrow"><input readonly value="${esc(j.link)}"><button data-copy="${esc(j.link)}">Copiar</button></div>
+      ${j.qr?`<span class="note">Pix copia e cola</span><div class="copyrow"><input readonly value="${esc(j.qr)}"><button data-copy="${esc(j.qr)}">Copiar</button></div>`:""}</div></div>
+      <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><a class="btn okb" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(wa)}">Enviar no WhatsApp</a><button data-track="${esc(j.code)}" data-mclose>Rastrear</button><button class="pri" data-mclose>Fechar</button></div>`);
+  $("#mdl").style.width="min(600px,100%)";
+}
+
 /* ================= PEDIDOS ================= */
 let OQ="",OF="todos";
 VIEWS.pedidos=()=>{
@@ -661,7 +716,7 @@ VIEWS.dados=()=>{
 /* ================= EVENTOS ================= */
 document.addEventListener("click",async e=>{
   const go2=e.target.closest("[data-go]");if(go2){e.preventDefault();go(go2.dataset.go);return}
-  const tr=e.target.closest("[data-track]");if(tr){e.preventDefault();TRQ=tr.dataset.track;go("rastrear");return}
+  const tr=e.target.closest("[data-track]");if(tr){e.preventDefault();if(tr.closest("#mdl"))closeModal();TRQ=tr.dataset.track;go("rastrear");return}
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   try{
   if(d.tab){go(d.tab);if(["produtos","pedidos","chaves","compras","vendas","dados"].includes(d.tab))load().then(()=>{if(tab===d.tab)render()}).catch(()=>{})}
@@ -676,6 +731,8 @@ document.addEventListener("click",async e=>{
   else if(d.q!==undefined){const t=$("#rtxt");t.value=QUICK[+d.q];t.focus()}
   else if(d.tkst){await post("/api/admin/suporte/"+encodeURIComponent(CUR),{status:d.tkst});toast(d.tkst==="fechado"?"Conversa marcada como resolvida.":"Conversa reaberta.");await loadTk();openTk(CUR)}
   else if(d.of){OF=d.of;render()}
+  else if("vadd" in d){VL.push({id:"",q:1,p:""});drawVLines()}
+  else if(d.vrem!==undefined){VL.splice(+d.vrem,1);drawVLines()}
   else if(d.avf){AVF=d.avf;drawAv()}
   else if("avreload" in d)loadAv();
   else if(d.avlida){await post("/api/admin/avaliacoes/"+d.avlida,{status:"lida"});toast("Marcada como lida.");loadAv()}
@@ -716,6 +773,7 @@ document.addEventListener("input",e=>{
   if(e.target.id==="tkq"){TKQ=e.target.value;drawTk()}
   else if(e.target.id==="oq"){OQ=e.target.value;const p=e.target.selectionStart;render();const i=$("#oq");i.focus();i.setSelectionRange(p,p)}
   else if(e.target.id==="cq"){CQ=e.target.value;drawCli()}
+  else if(e.target.dataset&&e.target.dataset.vl!==undefined&&e.target.dataset.k!=="id"){VL[+e.target.dataset.vl][e.target.dataset.k]=e.target.value;drawVTot()}
   else if(e.target.id==="avq"){AVQ=e.target.value;const p=e.target.selectionStart;drawAv();const i=$("#avq");i.focus();i.setSelectionRange(p,p)}
 });
 document.addEventListener("keydown",e=>{if(e.target.id==="rtxt"&&e.key==="Enter"&&!e.shiftKey){e.preventDefault();e.target.form.requestSubmit()}
@@ -752,6 +810,7 @@ $("#imp").addEventListener("change",async e=>{
   e.target.value="";
 });
 document.addEventListener("change",e=>{
+  if(e.target.dataset.vl!==undefined&&e.target.dataset.k==="id"){const l=VL[+e.target.dataset.vl];l.id=e.target.value;l.p=l.id?normalDe(l.id).toFixed(2):"";const pi=document.querySelector(`[data-vl="${e.target.dataset.vl}"][data-k="p"]`);if(pi)pi.value=l.p;drawVTot();return}
   if(e.target.id!=="pp")return;const o=e.target.selectedOptions[0],pc=$("#pc");
   if(o&&o.value&&pc)pc.value=tab==="vendas"?o.dataset.price:o.dataset.cost;
 });
@@ -764,6 +823,13 @@ document.addEventListener("submit",async e=>{
   try{
     if(f==="reply"){const t=(d.texto||"").trim();if(!t){if(btn)btn.disabled=false;return}
       const j=await post("/api/admin/suporte/"+encodeURIComponent(CUR),{texto:t});$("#rtxt").value="";toast(j.emailEnviado?"Resposta enviada (e o cliente foi avisado por e-mail).":"Resposta enviada.");await openTk(CUR);loadTk();return}
+    if(f==="venda"){
+      const itens=VL.filter(l=>l.id).map(l=>({id:+l.id,q:Math.max(1,parseInt(l.q)||1),p:Math.max(0,+l.p||0)}));
+      if(!itens.length){toast("Escolha pelo menos um produto.");if(btn)btn.disabled=false;return}
+      const {t}=vTotals(),pago=d.modo==="pago";
+      if(!confirm(pago?`Entregar agora para ${d.email} (total ${brl(t)})?`:`Gerar Pix de ${brl(t)} para ${d.email}?`)){if(btn)btn.disabled=false;return}
+      const j=await post("/api/admin/venda",{email:d.email,nome:d.nome,itens,pago,validadeHoras:+d.validade,enviarEmail:!!d.enviarEmail,obs:d.obs});
+      VL=[{id:"",q:1,p:""}];await load();render();vendaResult(j,d);return}
     if(f==="avresp"){const t=(d.r||"").trim();if(!t){toast("Escreva a resposta.");if(btn)btn.disabled=false;return}
       const j=await post("/api/admin/avaliacoes/"+e.target.dataset.id,{resposta:t});toast(j.emailEnviado?"Resposta enviada (o comprador recebeu por e-mail).":"Resposta salva. O comprador vê em Minhas compras.");loadAv();return}
     if(f==="mailtest"){await post("/api/admin/email/teste",{to:d.to});toast("E-mail de teste enviado para "+d.to+". Confira a caixa de entrada e o spam.");if(btn)btn.disabled=false;return}
