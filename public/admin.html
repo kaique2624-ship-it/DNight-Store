@@ -167,6 +167,7 @@ dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;font-weight:600;word-break:break-w
 .opt input[type=radio]{width:auto;margin:3px 0 0;accent-color:var(--acc);flex:none}
 .opt label span{display:block;font-size:.92rem}
 .opt small{display:block;color:var(--muted);font-weight:500;margin-top:3px}
+.acts{white-space:normal!important;min-width:230px}.acts button{margin:2px 0}
 .copyrow{display:flex;gap:8px}.copyrow input{font-size:.85rem}
 @media (max-width:700px){.vl{grid-template-columns:1fr 70px 110px 40px}}
 .prog{height:8px;border-radius:999px;background:var(--field);overflow:hidden;border:1px solid var(--line)}
@@ -198,7 +199,7 @@ dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;font-weight:600;word-break:break-w
   <button class="nb" data-tab="suporte"><span class="i">💬</span>Suporte<span class="cnt" id="supcnt" hidden>0</span></button>
   <button class="nb" data-tab="avaliacoes"><span class="i">⭐</span>Avaliações<span class="cnt" id="avcnt" hidden style="background:var(--warn);color:#1a1200">0</span></button>
   <div class="nav-l">Loja</div>
-  <button class="nb" data-tab="venda"><span class="i">💳</span>Venda para cliente</button>
+  <button class="nb" data-tab="venda"><span class="i">💳</span>Vendas e cupons</button>
   <button class="nb" data-tab="pedidos"><span class="i">🧾</span>Pedidos</button>
   <button class="nb" data-tab="produtos"><span class="i">🎮</span>Produtos</button>
   <button class="nb" data-tab="emails"><span class="i">✉️</span>E-mails e promoções</button>
@@ -272,7 +273,7 @@ async function start(){
   try{await load();$("#loginv").innerHTML="";$("#app").hidden=false;go(location.hash.slice(1)||tab);pollSup()}
   catch(e){if(e.status!==401)$("#loginv").innerHTML=`<div class="box" style="margin:30px">Não foi possível falar com o servidor: ${esc(e.message)}</div>`}
 }
-const TITLES={painel:["Painel","Vendas, quedas e desempenho da loja"],rastrear:["Rastrear pedido","Tudo sobre uma compra: pagamento, conta e downloads"],suporte:["Suporte","Mensagens dos clientes"],avaliacoes:["Avaliações","Opiniões e notas dos compradores · só o admin vê"],venda:["Venda para cliente","Crie uma venda com preço especial e mande o Pix para a pessoa"],pedidos:["Pedidos","Todos os pedidos e entrega manual"],produtos:["Produtos","Catálogo, promoções e arquivos"],emails:["E-mails e promoções","Avisos para os clientes"],clientes:["Clientes","Contas cadastradas"],chaves:["Chaves","Entrega automática por chave"],compras:["Compras","Entrada de estoque"],vendas:["Saída de estoque","Registre vendas feitas fora do site (só controle de estoque)"],dados:["Dados e backup","Estoque baixo, backup e restauração"]};
+const TITLES={painel:["Painel","Vendas, quedas e desempenho da loja"],rastrear:["Rastrear pedido","Tudo sobre uma compra: pagamento, conta e downloads"],suporte:["Suporte","Mensagens dos clientes"],avaliacoes:["Avaliações","Opiniões e notas dos compradores · só o admin vê"],venda:["Vendas e cupons","Venda com preço especial, links de venda e cupons de desconto"],pedidos:["Pedidos","Todos os pedidos e entrega manual"],produtos:["Produtos","Catálogo, promoções e arquivos"],emails:["E-mails e promoções","Avisos para os clientes"],clientes:["Clientes","Contas cadastradas"],chaves:["Chaves","Entrega automática por chave"],compras:["Compras","Entrada de estoque"],vendas:["Saída de estoque","Registre vendas feitas fora do site (só controle de estoque)"],dados:["Dados e backup","Estoque baixo, backup e restauração"]};
 const VIEWS={};
 function go(t){
   if(!TITLES[t])t="painel";
@@ -521,16 +522,60 @@ function vTotals(){let t=0,n=0;VL.forEach(l=>{if(!l.id)return;t+=(+l.p||0)*(+l.q
 function drawVTot(){const el=$("#vtot");if(!el)return;const {t,n}=vTotals();el.innerHTML=`<span class="note">Total da venda</span><b>${brl(t)}</b>${n&&Math.abs(n-t)>.009?`<span class="note">preço normal ${brl(n)} · <b style="font-size:1rem;color:${t<n?"var(--ok)":"var(--warn)"}">${t<n?"desconto de "+brl(n-t)+" ("+Math.round((1-t/n)*100)+"%)":"acréscimo de "+brl(t-n)}</b></span>`:""}`}
 const vLinesHTML=()=>VL.map((l,i)=>`<div class="vl"><label>Produto<select data-vl="${i}" data-k="id">${prodOpts(l.id)}</select></label><label>Qtd<input type="number" min="1" value="${l.q}" data-vl="${i}" data-k="q"></label><label>Preço unitário (R$)<input type="number" min="0" step="0.01" value="${esc(l.p)}" data-vl="${i}" data-k="p" placeholder="0,00"></label><button type="button" class="x dan" data-vrem="${i}" ${VL.length<2?"disabled":""} title="Remover">✕</button></div>`).join("");
 function drawVLines(){const el=$("#vlines");if(el)el.innerHTML=vLinesHTML();drawVTot()}
-VIEWS.venda=()=>{
+let VMODE="pessoa",OFS=null,CUPS=null,CPROD=[];
+VIEWS.venda=()=>`<div class="seg" style="margin-bottom:16px">${[["pessoa","👤 Para uma pessoa"],["link","🔗 Link de venda"],["cupons","🏷️ Cupons"]].map(([k,l])=>`<button data-vmode="${k}" aria-pressed="${k===VMODE}">${l}</button>`).join("")}</div>`+(VMODE==="link"?vendaLinkHTML():VMODE==="cupons"?cuponsHTML():vendaPessoaHTML());
+VIEWS.venda.after=()=>{if(VMODE!=="cupons")drawVTot();if(VMODE==="link"&&!OFS)loadOfs();if(VMODE==="cupons"&&!CUPS)loadCups();
+  if(VMODE==="pessoa"&&!VCLI)api("/api/admin/clientes").then(j=>{VCLI=j.clientes;const d=$("#clis");if(d)d.innerHTML=VCLI.map(c=>`<option value="${esc(c.email)}">${esc(c.nome||"")}</option>`).join("")}).catch(()=>{})};
+const linesBlock=()=>`<div class="sect" style="margin-bottom:8px">Produtos e preços</div><div id="vlines">${vLinesHTML()}</div><button type="button" class="sm" data-vadd>+ Adicionar outro produto</button><div class="vtot" id="vtot"></div>`;
+const limTxt=(u,max)=>max?`${u}/${max}`:`${u} / sem limite`;
+async function loadOfs(){try{OFS=(await api("/api/admin/ofertas")).ofertas;if(tab==="venda"&&VMODE==="link")render()}catch(e){toast(e.message)}}
+async function loadCups(){try{CUPS=(await api("/api/admin/cupons")).cupons;if(tab==="venda"&&VMODE==="cupons")render()}catch(e){toast(e.message)}}
+function vendaLinkHTML(){
+  return`<div class="box"><h2>Novo link de venda <span class="pill acc">várias pessoas podem usar</span></h2>
+  <p class="note" style="margin-bottom:14px">Cada pessoa que abrir o link paga o próprio Pix com o preço que você definir e recebe na hora. Quando o limite de usos for atingido, o link mostra "Esgotado".</p>
+  <form data-form="oferta" autocomplete="off">
+    <div class="g" style="margin-bottom:14px"><label class="wide">Título (aparece para o cliente)<input name="titulo" maxlength="80" placeholder="Ex.: Promoção relâmpago do Discord"></label></div>
+    ${linesBlock()}
+    <div class="g"><label>Quantas vezes pode ser usado<input name="max" type="number" min="0" value="10"><small class="note" style="font-weight:500">0 = sem limite</small></label>
+    <label>Válido até (opcional)<input name="validade" type="datetime-local"></label>
+    <label class="wide">Observação interna (só você vê)<input name="obs" maxlength="200"></label>
+    <div><button class="pri" style="padding:12px 22px">Criar link de venda</button></div></div>
+  </form></div>
+  <div class="box tw"><h2>Seus links de venda <span class="r"><button class="sm" data-ofreload>↻</button></span></h2>
+  ${OFS===null?'<p class="note">Carregando…</p>':`<table><tr><th>Link</th><th>Itens</th><th>Preço</th><th>Usos</th><th>Validade</th><th>Status</th><th></th></tr>
+  ${OFS.map(f=>{const esg=f.max&&f.usados>=f.max,venc=f.validade&&Date.parse(f.validade)<Date.now();return`<tr><td><b>${esc(f.titulo||"Link "+f.id.slice(-5))}</b><br><span class="note">${dt(f.at)}</span></td><td class="note">${esc(f.itens.map(i=>i.q+"× "+i.n).join(", ").slice(0,50))}</td><td>${brl(f.total)}</td>
+    <td><b>${limTxt(f.usados,f.max)}</b><br><span class="note">${f.pagos} pago(s)${f.reservados?` · ${f.reservados} aguardando Pix`:""}</span></td><td>${f.validade?dt(f.validade):"—"}</td>
+    <td>${!f.ativo?'<span class="pill">Desativado</span>':esg?'<span class="pill bad">Esgotado</span>':venc?'<span class="pill warn">Expirado</span>':'<span class="pill ok">Ativo</span>'}</td>
+    <td class="acts"><button class="sm" data-copy="${esc(location.origin+"/?oferta="+f.id)}">Copiar link</button> <button class="sm" data-oflim="${esc(f.id)}" data-cur="${f.max}">Limite</button> <button class="sm ${f.ativo?"dan":""}" data-oftog="${esc(f.id)}" data-on="${f.ativo?0:1}">${f.ativo?"Desativar":"Ativar"}</button></td></tr>`}).join("")||'<tr><td colspan="7" class="note">Nenhum link criado ainda.</td></tr>'}</table>`}</div>`;
+}
+function cuponsHTML(){
+  return`<div class="box"><h2>Novo cupom de desconto</h2>
+  <p class="note" style="margin-bottom:14px">O cliente digita o código no carrinho. O limite é total: quem usar primeiro leva. Um Pix gerado com o cupom segura a vaga enquanto não vence; se o cliente não pagar, a vaga volta.</p>
+  <form class="g" data-form="cupom" autocomplete="off">
+    <label>Código<input name="code" maxlength="24" required placeholder="DNIGHT10" style="text-transform:uppercase"></label>
+    <label>Tipo de desconto<select name="tipo"><option value="pct">Porcentagem (%)</option><option value="valor">Valor fixo (R$)</option></select></label>
+    <label>Desconto<input name="valor" type="number" min="0" step="0.01" required placeholder="10"></label>
+    <label>Quantas vezes pode ser usado<input name="max" type="number" min="0" value="20"><small class="note" style="font-weight:500">0 = sem limite</small></label>
+    <label>Válido até (opcional)<input name="validade" type="datetime-local"></label>
+    <div class="wide"><div class="sect" style="margin-bottom:8px">Vale para</div>
+      <label class="chk"><input type="checkbox" name="todos" id="cupall" checked> Todos os produtos da loja</label>
+      <div id="cupprods" style="display:none;margin-top:8px;display:none;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px">${DB.products.map(p=>`<label class="chk"><input type="checkbox" name="prod" value="${p.id}"> ${esc(p.n)}</label>`).join("")}</div></div>
+    <div><button class="pri" style="padding:12px 22px">Criar cupom</button></div>
+  </form></div>
+  <div class="box tw"><h2>Seus cupons <span class="r"><button class="sm" data-cupreload>↻</button></span></h2>
+  ${CUPS===null?'<p class="note">Carregando…</p>':`<table><tr><th>Código</th><th>Desconto</th><th>Vale para</th><th>Usos</th><th>Validade</th><th>Status</th><th></th></tr>
+  ${CUPS.map(c=>{const esg=c.max&&c.usados>=c.max,venc=c.validade&&Date.parse(c.validade)<Date.now();return`<tr><td><b style="font-size:1.05rem;letter-spacing:.04em">${esc(c.code)}</b></td><td>${c.tipo==="pct"?c.valor+"%":brl(c.valor)}</td><td class="note">${c.produtos&&c.produtos.length?esc(c.produtos.map(id=>pname(id)).join(", ").slice(0,50)):"Todos os produtos"}</td>
+    <td><b>${limTxt(c.usados,c.max)}</b><br><span class="note">${c.pagos} pago(s)${c.reservados?` · ${c.reservados} aguardando Pix`:""}</span></td><td>${c.validade?dt(c.validade):"—"}</td>
+    <td>${!c.ativo?'<span class="pill">Desativado</span>':esg?'<span class="pill bad">Esgotado</span>':venc?'<span class="pill warn">Expirado</span>':'<span class="pill ok">Ativo</span>'}</td>
+    <td class="acts"><button class="sm" data-copy="${esc(c.code)}">Copiar código</button> <button class="sm" data-copy="${esc(location.origin+"/?cupom="+c.code)}">Copiar link</button> <button class="sm" data-cuplim="${esc(c.code)}" data-cur="${c.max}">Limite</button> <button class="sm ${c.ativo?"dan":""}" data-cuptog="${esc(c.code)}" data-on="${c.ativo?0:1}">${c.ativo?"Desativar":"Ativar"}</button> <button class="sm dan" data-cupdel="${esc(c.code)}">Excluir</button></td></tr>`}).join("")||'<tr><td colspan="7" class="note">Nenhum cupom criado ainda.</td></tr>'}</table>`}</div>`;
+}
+function vendaPessoaHTML(){
   const recent=DB.orders.filter(o=>o.vendaManual).slice(0,30);
   return`<div class="box"><h2>Nova venda para um cliente</h2>
   <form data-form="venda" autocomplete="off">
     <div class="g" style="margin-bottom:14px"><label>E-mail do cliente<input name="email" type="email" list="clis" required placeholder="cliente@gmail.com"><datalist id="clis">${(VCLI||[]).map(c=>`<option value="${esc(c.email)}">${esc(c.nome||"")}</option>`).join("")}</datalist></label>
     <label>Nome (opcional)<input name="nome" maxlength="60" placeholder="Nome do cliente"></label></div>
-    <div class="sect" style="margin-bottom:8px">Produtos e preços</div>
-    <div id="vlines">${vLinesHTML()}</div>
-    <button type="button" class="sm" data-vadd>+ Adicionar outro produto</button>
-    <div class="vtot" id="vtot"></div>
+    ${linesBlock()}
     <div class="sect" style="margin-bottom:8px">Pagamento</div>
     <div class="opt" style="margin-bottom:12px">
       <label><input type="radio" name="modo" value="pix" checked><span><b>Gerar Pix para o cliente pagar</b><small>Você manda o link ou o código. Quando ele pagar, o produto é entregue sozinho.</small></span></label>
@@ -541,8 +586,7 @@ VIEWS.venda=()=>{
     <div><button class="pri" style="padding:12px 22px">Criar venda</button></div></div>
   </form></div>
   <div class="box tw"><h2>Vendas criadas por você <span class="pill">${recent.length}</span><span class="r"><button class="sm" data-reload>↻</button></span></h2><table><tr><th>Código</th><th>Data</th><th>Cliente</th><th>Itens</th><th>Total</th><th>Status</th><th></th></tr>
-  ${recent.map(o=>`<tr><td><b>${esc(o.code)}</b></td><td>${dt(o.at)}</td><td>${o.name?esc(o.name)+"<br>":""}<span class="note">${esc(o.email)}</span></td><td class="note">${esc(o.items.map(i=>i.q+"× "+i.n+" ("+brl(i.p)+")").join(", ").slice(0,60))}</td><td>${brl(o.total)}</td><td>${stPill(o.status)}</td><td>${o.status==="pendente"?`<button class="sm" data-copy="${esc(location.origin+"/?pedido="+o.code+"&t="+o.token)}">Copiar link</button> `:""}<button class="sm" data-track="${esc(o.code)}">Rastrear</button></td></tr>`).join("")||'<tr><td colspan="7" class="note">Nenhuma venda criada ainda.</td></tr>'}</table></div>`};
-VIEWS.venda.after=()=>{drawVTot();if(!VCLI)api("/api/admin/clientes").then(j=>{VCLI=j.clientes;const d=$("#clis");if(d)d.innerHTML=VCLI.map(c=>`<option value="${esc(c.email)}">${esc(c.nome||"")}</option>`).join("")}).catch(()=>{})};
+  ${recent.map(o=>`<tr><td><b>${esc(o.code)}</b></td><td>${dt(o.at)}</td><td>${o.name?esc(o.name)+"<br>":""}<span class="note">${esc(o.email)}</span></td><td class="note">${esc(o.items.map(i=>i.q+"× "+i.n+" ("+brl(i.p)+")").join(", ").slice(0,60))}</td><td>${brl(o.total)}</td><td>${stPill(o.status)}</td><td>${o.status==="pendente"?`<button class="sm" data-copy="${esc(location.origin+"/?pedido="+o.code+"&t="+o.token)}">Copiar link</button> `:""}<button class="sm" data-track="${esc(o.code)}">Rastrear</button></td></tr>`).join("")||'<tr><td colspan="7" class="note">Nenhuma venda criada ainda.</td></tr>'}</table></div>`}
 function vendaResult(j,d){
   const wa=`Olá${d.nome?" "+d.nome.split(" ")[0]:""}! Seu pedido ${j.code} na DNight Store está pronto 🎮\nTotal: ${brl(j.total)}\nPague com Pix por este link e receba na hora:\n${j.link}`;
   modal(j.entregue?`<h3>✅ Venda entregue</h3><p class="note" style="margin:8px 0 14px">Pedido <b>${esc(j.code)}</b> de ${brl(j.total)} criado e entregue para ${esc(d.email)}.${j.emailEnviado?" O cliente recebeu o e-mail de agradecimento.":""}${j.contaVinculada?" Já aparece em Minhas compras.":""}</p>
@@ -732,6 +776,14 @@ document.addEventListener("click",async e=>{
   else if(d.tkst){await post("/api/admin/suporte/"+encodeURIComponent(CUR),{status:d.tkst});toast(d.tkst==="fechado"?"Conversa marcada como resolvida.":"Conversa reaberta.");await loadTk();openTk(CUR)}
   else if(d.of){OF=d.of;render()}
   else if("vadd" in d){VL.push({id:"",q:1,p:""});drawVLines()}
+  else if(d.vmode){VMODE=d.vmode;render()}
+  else if("ofreload" in d){OFS=null;render();loadOfs()}
+  else if("cupreload" in d){CUPS=null;render();loadCups()}
+  else if(d.oftog){await api("/api/admin/ofertas/"+d.oftog,{method:"PATCH",body:JSON.stringify({ativo:d.on==="1"})});toast(d.on==="1"?"Link ativado.":"Link desativado.");loadOfs()}
+  else if(d.cuptog){await api("/api/admin/cupons/"+d.cuptog,{method:"PATCH",body:JSON.stringify({ativo:d.on==="1"})});toast(d.on==="1"?"Cupom ativado.":"Cupom desativado.");loadCups()}
+  else if(d.cupdel){if(!confirm("Excluir o cupom "+d.cupdel+"?"))return;await api("/api/admin/cupons/"+d.cupdel,{method:"DELETE"});toast("Cupom excluído.");loadCups()}
+  else if(d.cuplim||d.oflim){const v=prompt("Quantas vezes pode ser usado no total? (0 = sem limite)",d.cur||"0");if(v===null)return;const n=Math.max(0,parseInt(v)||0);
+    await api(d.cuplim?"/api/admin/cupons/"+d.cuplim:"/api/admin/ofertas/"+d.oflim,{method:"PATCH",body:JSON.stringify({max:n})});toast("Limite alterado para "+(n||"sem limite")+".");d.cuplim?loadCups():loadOfs()}
   else if(d.vrem!==undefined){VL.splice(+d.vrem,1);drawVLines()}
   else if(d.avf){AVF=d.avf;drawAv()}
   else if("avreload" in d)loadAv();
@@ -810,6 +862,7 @@ $("#imp").addEventListener("change",async e=>{
   e.target.value="";
 });
 document.addEventListener("change",e=>{
+  if(e.target.id==="cupall"){const b=$("#cupprods");if(b)b.style.display=e.target.checked?"none":"grid";return}
   if(e.target.dataset.vl!==undefined&&e.target.dataset.k==="id"){const l=VL[+e.target.dataset.vl];l.id=e.target.value;l.p=l.id?normalDe(l.id).toFixed(2):"";const pi=document.querySelector(`[data-vl="${e.target.dataset.vl}"][data-k="p"]`);if(pi)pi.value=l.p;drawVTot();return}
   if(e.target.id!=="pp")return;const o=e.target.selectedOptions[0],pc=$("#pc");
   if(o&&o.value&&pc)pc.value=tab==="vendas"?o.dataset.price:o.dataset.cost;
@@ -823,6 +876,20 @@ document.addEventListener("submit",async e=>{
   try{
     if(f==="reply"){const t=(d.texto||"").trim();if(!t){if(btn)btn.disabled=false;return}
       const j=await post("/api/admin/suporte/"+encodeURIComponent(CUR),{texto:t});$("#rtxt").value="";toast(j.emailEnviado?"Resposta enviada (e o cliente foi avisado por e-mail).":"Resposta enviada.");await openTk(CUR);loadTk();return}
+    if(f==="oferta"){
+      const itens=VL.filter(l=>l.id).map(l=>({id:+l.id,q:Math.max(1,parseInt(l.q)||1),p:Math.max(0,+l.p||0)}));
+      if(!itens.length){toast("Escolha pelo menos um produto.");if(btn)btn.disabled=false;return}
+      const j=await post("/api/admin/ofertas",{titulo:d.titulo,itens,max:+d.max||0,validade:d.validade||"",obs:d.obs});
+      VL=[{id:"",q:1,p:""}];OFS=null;render();loadOfs();
+      const wa=`${j.oferta.titulo||"Oferta especial na DNight Store"} 🎮\n${j.oferta.itens.map(i=>i.q+"× "+i.n).join(", ")} por ${brl(j.oferta.total)}${j.oferta.max?`\nSó ${j.oferta.max} vagas, corre!`:""}\n${j.link}`;
+      modal(`<h3>🔗 Link de venda criado</h3><p class="note" style="margin:6px 0 12px">${j.oferta.max?`Pode ser usado ${j.oferta.max} vez(es).`:"Sem limite de usos."} Total ${brl(j.oferta.total)} por compra.</p>
+        <div class="copyrow"><input readonly value="${esc(j.link)}"><button data-copy="${esc(j.link)}">Copiar</button></div>
+        <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><a class="btn okb" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(wa)}">Enviar no WhatsApp</a><button class="pri" data-mclose>Fechar</button></div>`);$("#mdl").style.width="min(560px,100%)";return}
+    if(f==="cupom"){
+      const prods=[...e.target.querySelectorAll("input[name=prod]:checked")].map(x=>+x.value);
+      if(!d.todos&&!prods.length){toast("Escolha os produtos ou marque Todos os produtos.");if(btn)btn.disabled=false;return}
+      const j=await post("/api/admin/cupons",{novo:true,code:d.code,tipo:d.tipo,valor:+d.valor,max:+d.max||0,validade:d.validade||"",produtos:d.todos?[]:prods});
+      toast("Cupom "+j.cupom.code+" criado!");CUPS=null;render();loadCups();return}
     if(f==="venda"){
       const itens=VL.filter(l=>l.id).map(l=>({id:+l.id,q:Math.max(1,parseInt(l.q)||1),p:Math.max(0,+l.p||0)}));
       if(!itens.length){toast("Escolha pelo menos um produto.");if(btn)btn.disabled=false;return}

@@ -431,6 +431,17 @@ header.top{background:rgba(9,13,32,.88)}
 .cwelcome{padding:4px 2px 8px;color:var(--muted);font-size:.88rem;line-height:1.5}
 .helpline{margin-top:14px;font-size:.86rem;text-align:center}.helpline button{background:none;border:0;color:#8fb0ff;font:inherit;font-weight:700;cursor:pointer;text-decoration:underline}
 /* avaliações */
+.cupbox{display:grid;gap:6px}
+.cuprow{display:flex;gap:8px}.cuprow input{flex:1;min-width:0;text-transform:uppercase;padding:10px 12px;border-radius:12px;border:1px solid rgba(110,140,255,.28);background:#0a1028;color:inherit;font:inherit}
+.cuprow button{border:1px solid rgba(110,140,255,.4);background:rgba(59,102,255,.15);color:#cfdcff;border-radius:12px;padding:0 14px;font:inherit;font-weight:700;cursor:pointer}
+.cupon{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:9px 12px;border-radius:12px;background:rgba(46,207,143,.1);border:1px dashed rgba(46,207,143,.5);color:#7ff0bf;font-weight:700;font-size:.9rem}
+.cupon button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:.8rem;text-decoration:underline}
+.cuplink{background:none;border:0;color:#8fb0ff;font:inherit;font-size:.85rem;cursor:pointer;text-align:left;padding:0}
+.ofl{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(110,140,255,.14)}
+.ofl img{width:54px;height:54px;border-radius:12px;object-fit:cover;flex:none}
+.ofl div{flex:1;min-width:0}.ofl b{display:block}.ofl small{color:var(--muted)}
+.ofl .pr{text-align:right;font-weight:800;white-space:nowrap}.ofl .pr s{display:block;color:var(--muted);font-weight:600;font-size:.8rem}
+.ofbadge{display:inline-flex;gap:6px;align-items:center;padding:5px 12px;border-radius:999px;background:rgba(255,77,109,.14);border:1px solid rgba(255,77,109,.4);color:#ff9aa9;font-weight:800;font-size:.8rem;margin:4px 0 8px}
 .starpick{display:flex;gap:6px;justify-content:center;margin:10px 0 4px}
 .starpick button{background:none;border:0;font-size:2.3rem;line-height:1;cursor:pointer;color:rgba(255,201,77,.25);transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
 .starpick button.on{color:#ffc94d}.starpick button:hover{transform:scale(1.15)}
@@ -511,6 +522,7 @@ header.top{background:rgba(9,13,32,.88)}
   <div class="cart-head"><h2>Seu carrinho</h2><button class="icon-btn" id="close" aria-label="Fechar carrinho">✕</button></div>
   <div class="items" id="items"></div>
   <div class="foot">
+    <div class="cupbox" id="cupbox"></div>
     <div class="total"><span>Total</span><span id="total">R$ 0,00</span></div>
     <div id="mailbox"><label class="mail-l" for="email">Seu e-mail</label>
     <input class="mail" id="email" type="email" autocomplete="email" placeholder="voce@exemplo.com"></div>
@@ -543,7 +555,7 @@ async function refresh(){
 }
 async function api(url,body){
   const r=await fetch(url,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{cache:"no-store"});
-  const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||"Erro de conexão. Tente de novo."),{status:r.status});return j;
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||"Erro de conexão. Tente de novo."),{status:r.status,data:j});return j;
 }
 const brl=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const $=s=>document.querySelector(s);
@@ -661,10 +673,32 @@ function renderGrid(){
   $("#stats").innerHTML=[["",PRODUCTS.length,"Produtos no catálogo"],["",orders,"Itens vendidos"],["",units,"Unidades em estoque"]]
     .map(x=>`<div class="st"><span class="ico"><img class="sico" src="samp.png" alt=""></span><div><b>${x[1].toLocaleString("pt-BR")}</b><small>${x[2]}</small></div></div>`).join("");
 }
+let CUP=null,cupOpen=false;try{CUP=JSON.parse(localStorage.getItem("dn_cupom")||"null")}catch(e){}
+function cupDesc(rows){
+  if(!CUP)return 0;const el=rows.filter(r=>!CUP.produtos.length||CUP.produtos.includes(r.p.id));const base=el.reduce((s,r)=>s+r.q*r.p.p,0);
+  if(!base)return 0;return Math.round((CUP.tipo==="pct"?base*CUP.valor/100:Math.min(base,CUP.valor))*100)/100;
+}
+function drawCup(rows,desc){
+  const el=$("#cupbox");if(!el)return;
+  if(CUP)el.innerHTML=`<div class="cupon"><span>🏷️ ${esc(CUP.code)} · ${CUP.tipo==="pct"?CUP.valor+"% off":brl(CUP.valor)+" off"}${desc?` (−${brl(desc)})`:" (não vale para estes itens)"}</span><button id="cuprm">remover</button></div>`;
+  else el.innerHTML=cupOpen?`<div class="cuprow"><input id="cupin" maxlength="24" placeholder="Código do cupom" autocomplete="off"><button id="cupok">Aplicar</button></div>`:`<button class="cuplink" id="cupshow">Tem um cupom de desconto?</button>`;
+}
+async function applyCup(code,silent){
+  code=String(code||"").trim().toUpperCase();if(!code)return;
+  try{const j=await api("/api/cupom?c="+encodeURIComponent(code));CUP=j.cupom;localStorage.setItem("dn_cupom",JSON.stringify(CUP));renderCart();if(!silent)toast("Cupom "+CUP.code+" aplicado! 🎉")}
+  catch(e){if(!silent)toast(e.message);CUP=null;localStorage.removeItem("dn_cupom");renderCart()}
+}
+document.addEventListener("click",e=>{
+  if(e.target.id==="cupshow"){cupOpen=true;renderCart();setTimeout(()=>$("#cupin")&&$("#cupin").focus(),50)}
+  else if(e.target.id==="cupok")applyCup($("#cupin").value);
+  else if(e.target.id==="cuprm"){CUP=null;cupOpen=false;localStorage.removeItem("dn_cupom");renderCart()}
+});
+document.addEventListener("keydown",e=>{if(e.target.id==="cupin"&&e.key==="Enter"){e.preventDefault();applyCup(e.target.value)}});
 function renderCart(){
   const rows=[...cart.entries()].map(([id,q])=>({p:PRODUCTS.find(x=>x.id===id),q})).filter(r=>r.p);
-  const n=rows.reduce((s,r)=>s+r.q,0), total=rows.reduce((s,r)=>s+r.q*r.p.p,0);
-  $("#count").textContent=n; $("#total").textContent=brl(total); $("#pay").disabled=!n;
+  const n=rows.reduce((s,r)=>s+r.q,0), sub=rows.reduce((s,r)=>s+r.q*r.p.p,0), desc=cupDesc(rows), total=sub-desc;
+  drawCup(rows,desc);
+  $("#count").textContent=n; $("#total").innerHTML=desc?`<s style="color:var(--muted);font-size:.8em;margin-right:6px">${brl(sub)}</s>${brl(total)}`:brl(total); $("#pay").disabled=!n;
   $("#items").innerHTML=rows.length?rows.map(({p,q})=>`
     <div class="item"><div class="mini" style="--c1:${p.c1};--c2:${p.c2}">${photos(p)[0]?`<img src="${esc(photos(p)[0])}" alt="">`:`<img src="samp.png" alt="">`}</div>
       <div><b>${esc(p.n)}</b><small>${p.po?`<s>${brl(p.po)}</s> `:""}${brl(p.p)}</small></div>
@@ -736,14 +770,39 @@ $("#pay").onclick=async()=>{
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast("Informe um e-mail válido.");$("#email").focus();return}
   const btn=$("#pay");btn.disabled=true;btn.textContent="Gerando Pix…";
   try{
-    const o=await api("/api/checkout",{email,items:[...cart].map(([id,q])=>({id,q}))});
-    cart.clear();renderCart();setCart(false);
+    const o=await api("/api/checkout",{email,items:[...cart].map(([id,q])=>({id,q})),cupom:CUP?CUP.code:""});
+    cart.clear();if(CUP){CUP=null;cupOpen=false;localStorage.removeItem("dn_cupom")}renderCart();setCart(false);
     showOrder(o,o.token);
   }catch(err){
     if(err.status===401){ME=null;drawMe();afterLogin=()=>$("#pay").click();setCart(false);openOrder(authHTML("login",err.message));}
-    else toast(err.message)}
+    else{toast(err.message);if(err.data&&err.data.cupomInvalido){CUP=null;localStorage.removeItem("dn_cupom");renderCart()}}}
   finally{btn.textContent="Finalizar compra";btn.disabled=!cart.size}
 };
+/* ---- link de venda (oferta especial) ---- */
+let OF=null;
+function ofertaHTML(f,msg){
+  const tot=f.itens.reduce((s,i)=>s+i.p*i.q,0),norm=f.itens.reduce((s,i)=>s+(i.po||i.p)*i.q,0);
+  return`<h2>${esc(f.titulo||"Oferta especial pra você 🎁")}</h2>
+  ${f.restantes!=null?`<div class="ofbadge">🔥 ${f.esgotado?"Esgotado":`Restam ${f.restantes} ${f.restantes===1?"vaga":"vagas"}`}</div>`:""}
+  ${msg?`<p class="err">${esc(msg)}</p>`:""}
+  ${f.itens.map(i=>`<div class="ofl"><img src="${esc(i.f||"samp.png")}" alt=""><div><b>${i.q>1?i.q+"× ":""}${esc(i.n)}</b><small>Entrega automática após o Pix</small></div><div class="pr">${i.po?`<s>${brl(i.po*i.q)}</s>`:""}${brl(i.p*i.q)}</div></div>`).join("")}
+  <div class="total" style="display:flex;justify-content:space-between;margin:14px 0 4px;font-weight:800;font-size:1.15rem"><span>Total</span><span>${norm>tot+.009?`<s style="color:var(--muted);font-size:.75em;margin-right:6px">${brl(norm)}</s>`:""}${brl(tot)}</span></div>
+  ${norm>tot+.009?`<p style="color:#7ff0bf;font-weight:700;margin:0 0 10px">Você economiza ${brl(norm-tot)}</p>`:""}
+  ${f.validade?`<p style="font-size:.85rem;color:var(--muted)">Válido até ${new Date(f.validade).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}</p>`:""}
+  ${!ME&&!AUTH?`<input class="mail" id="ofmail" type="email" placeholder="Seu e-mail" style="width:100%;margin:6px 0 10px">`:""}
+  <button class="pay" id="ofbuy" style="width:100%" ${f.esgotado?"disabled":""}>${f.esgotado?"Esgotado":tot<.01?"Resgatar agora":"Comprar com Pix"}</button>`;
+}
+async function openOferta(id,msg){
+  try{OF=(await api("/api/oferta/"+encodeURIComponent(id))).oferta;openOrder(ofertaHTML(OF,msg))}
+  catch(e){openOrder(`<h2>Link indisponível</h2><p>${esc(e.message)}</p>`)}
+}
+document.addEventListener("click",async e=>{
+  if(e.target.id!=="ofbuy"||!OF)return;
+  if(AUTH&&!ME){const id=OF.id;afterLogin=()=>openOferta(id);openOrder(authHTML("login","Entre ou crie sua conta para usar esta oferta."));return}
+  const b=e.target;b.disabled=true;b.textContent="Gerando Pix…";
+  try{const o=await api("/api/oferta/"+OF.id+"/comprar",{email:ME?ME.email:($("#ofmail")||{}).value||""});OF=null;showOrder(o,o.token)}
+  catch(err){if(err.status===401){ME=null;drawMe();openOferta(OF.id,err.message)}else openOferta(OF.id,err.message)}
+});
 /* ---- conta do cliente (Firebase) ---- */
 let ME=null,AUTH=false,afterLogin=null,MYORD=[];
 async function loadMe(){try{const j=await api("/api/auth/me");ME=j.user;AUTH=j.auth;GID=j.google||""}catch(e){}drawMe()}
@@ -879,6 +938,8 @@ document.addEventListener("click",e=>{
   const q=new URLSearchParams(location.search),code=q.get("pedido"),t=q.get("t");
   if(location.hash==="#minhas-compras"){history.replaceState(null,"",location.pathname);openBuys()}
   if(code&&t){history.replaceState(null,"",location.pathname);try{showOrder(await api(`/api/order/${encodeURIComponent(code)}?t=${encodeURIComponent(t)}`),t)}catch(e){toast(e.message)}}
+  const cupq=q.get("cupom");if(cupq){history.replaceState(null,"",location.pathname);await applyCup(cupq);setCart(true)}
+  const ofq=q.get("oferta");if(ofq){history.replaceState(null,"",location.pathname);openOferta(ofq)}
   const pid=+q.get("produto");if(pid){history.replaceState(null,"",location.pathname);if(PRODUCTS.some(p=>p.id===pid))openModal(pid);else toast("Esse produto não está mais disponível.")}
   if(location.hash==="#suporte"){history.replaceState(null,"",location.pathname);openChat()}
   if(location.hash==="#ofertas")$("#ofertas").scrollIntoView();
